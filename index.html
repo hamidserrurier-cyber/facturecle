@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FactureClé Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#F0F4FF;--surface:#FFF;--surface2:#F7F9FF;
+  --blue:#2563EB;--blue-dk:#1D4ED8;--blue-lt:#DBEAFE;
+  --indigo:#4F46E5;--teal:#0D9488;--teal-lt:#CCFBF1;
+  --amber:#D97706;--amber-lt:#FEF3C7;
+  --red:#DC2626;--red-lt:#FEE2E2;
+  --green:#16A34A;--green-lt:#DCFCE7;
+  --purple:#7C3AED;--purple-lt:#EDE9FE;
+  --text:#0F172A;--text2:#475569;--text3:#94A3B8;
+  --border:#E2E8F0;
+  --shadow-sm:0 1px 3px rgba(15,23,42,.08);
+  --shadow:0 4px 16px rgba(15,23,42,.10);
+  --shadow-lg:0 12px 40px rgba(15,23,42,.16);
+  --r:14px;--r-sm:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding-bottom:80px}
+
+/* ── HEADER ── */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm);padding:0 1rem}
+.hdr-inner{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:flex;align-items:center;gap:.5rem;font-size:1.15rem;font-weight:800;color:var(--blue);letter-spacing:-.03em}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--blue),var(--indigo));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.hdr-badge{background:var(--blue-lt);color:var(--blue);font-size:.68rem;font-weight:700;padding:.2rem .6rem;border-radius:20px}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;height:calc(64px + env(safe-area-inset-bottom,0));background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:.4rem;z-index:50;box-shadow:0 -4px 20px rgba(15,23,42,.08)}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:.15rem;background:none;border:none;cursor:pointer;font-family:inherit;padding:.25rem .2rem;color:var(--text3)}
+.nb.active{color:var(--blue)}
+.nb-icon{width:40px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:20px;font-size:1.05rem;transition:background .18s}
+.nb.active .nb-icon{background:var(--blue-lt)}
+.nb-lbl{font-size:.52rem;font-weight:700;letter-spacing:.01em;text-transform:uppercase}
+
+/* ── SECTIONS ── */
+.sec{display:none;padding:1rem;max-width:820px;margin:0 auto}
+.sec.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:1rem;box-shadow:var(--shadow-sm);overflow:hidden}
+.ch{display:flex;align-items:center;gap:.5rem;padding:.8rem 1rem;border-bottom:1px solid var(--border);background:var(--surface2)}
+.ch-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.ch-title{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);flex:1}
+.cb{padding:1rem;display:flex;flex-direction:column;gap:.85rem}
+
+/* ── FIELDS ── */
+.field{display:flex;flex-direction:column;gap:.3rem}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+label{font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text3)}
+input,textarea,select{font-family:inherit;font-size:1rem;padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+textarea{resize:none;min-height:76px;line-height:1.5}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%2394A3B8' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem}
+input[type=date]{color-scheme:light}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+
+/* ── SEARCH ── */
+.search-wrap{position:relative}
+.search-wrap input{padding-left:2.6rem}
+.search-icon{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none;color:var(--text3)}
+
+/* ── BTNS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.8rem 1.3rem;border-radius:var(--r-sm);border:none;cursor:pointer;font-family:inherit;font-size:.88rem;font-weight:700;transition:all .15s;white-space:nowrap;min-height:48px}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.btn-blue:active{background:var(--blue-dk)}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.25)}
+.btn-teal:active{background:#0f766e}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1.5px solid var(--border)}
+.btn-ghost:active{background:#E8EDF5}
+.btn-red{background:var(--red-lt);color:var(--red);border:1.5px solid #FECACA}
+.btn-green{background:var(--green-lt);color:var(--green);border:1.5px solid #BBF7D0}
+.btn-amber{background:var(--amber-lt);color:var(--amber);border:1.5px solid #FDE68A}
+.btn-full{width:100%}
+.btn-sm{padding:.45rem .85rem;font-size:.78rem;min-height:36px}
+
+/* ── LIST ITEMS ── */
+.list-item{display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.list-item:last-child{border-bottom:none}
+.list-item:active{background:var(--surface2)}
+.li-avatar{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;font-weight:800}
+.li-body{flex:1;min-width:0}
+.li-name{font-size:.95rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-sub{font-size:.78rem;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-actions{display:flex;gap:.4rem;flex-shrink:0}
+.btn-li-edit{background:var(--blue-lt);border:none;cursor:pointer;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--blue)}
+.btn-li-del{background:var(--red-lt);border:none;cursor:pointer;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--red)}
+
+/* ── CAT TAGS ── */
+.cat-tag{display:inline-block;padding:.15rem .6rem;border-radius:20px;font-size:.68rem;font-weight:700}
+.cat-serrure{background:#DBEAFE;color:#1D4ED8}.cat-cylindre{background:#EDE9FE;color:#6D28D9}
+.cat-verrou{background:#CCFBF1;color:#0F766E}.cat-cle{background:#FEF3C7;color:#92400E}
+.cat-main{background:#DCFCE7;color:#15803D}.cat-deplacement{background:#FEE2E2;color:#B91C1C}
+.cat-autre{background:#F1F5F9;color:#64748B}
+
+/* ── CATALOGUE FILTRES ── */
+.art-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
+.art-cat-btn{padding:.55rem .7rem;border-radius:var(--r-sm);border:1.5px solid var(--border);background:var(--surface);font-family:inherit;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s;color:var(--text2)}
+.art-cat-btn.active{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+
+/* ── ARTICLE FACTURE CARD ── */
+.fac-art-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);margin-bottom:.75rem;overflow:hidden;box-shadow:var(--shadow-sm)}
+.fac-art-card:focus-within{border-color:var(--blue)}
+.fac-art-top{padding:.7rem 1rem;border-bottom:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;gap:.6rem}
+.fac-art-num{background:var(--blue-lt);color:var(--blue);font-size:.68rem;font-weight:800;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fac-art-desc{flex:1;border:none;background:transparent;font-size:.95rem;font-weight:600;padding:0;outline:none;color:var(--text);font-family:inherit;width:100%}
+.fac-art-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.fac-art-cell{padding:.6rem .9rem;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.fac-art-cell:nth-child(even){border-right:none}
+.fac-art-cell:nth-last-child(-n+2){border-bottom:none}
+.fac-art-cell label{font-size:.62rem;color:var(--text3);margin-bottom:.18rem}
+.fac-art-cell input{border:none;background:transparent;font-size:.95rem;font-weight:700;padding:0;outline:none;color:var(--text);font-family:inherit;width:100%}
+.fac-art-total{padding:.55rem 1rem;background:linear-gradient(to right,var(--blue-lt),#EEF2FF);display:flex;align-items:center;justify-content:space-between;border-top:1px solid #BFDBFE}
+.fac-art-total-lbl{font-size:.7rem;font-weight:700;color:var(--blue)}
+.fac-art-total-val{font-size:1.05rem;font-weight:800;color:var(--blue)}
+.btn-del-art{background:none;border:none;cursor:pointer;color:var(--text3);font-size:1.1rem;width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.btn-del-art:active{background:var(--red-lt);color:var(--red)}
+
+/* ── TAUX BAR ── */
+.taux-bar{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;background:var(--blue-lt);border-bottom:1px solid #BFDBFE;flex-wrap:wrap}
+.taux-bar label{color:var(--blue);margin:0;font-size:.7rem}
+.taux-bar input{width:64px;padding:.4rem .65rem;font-size:.9rem;font-weight:700;color:var(--blue);border-color:#93C5FD;border-radius:8px;background:var(--surface);min-height:unset}
+
+/* ── TOTAUX ── */
+.totaux-card{background:linear-gradient(135deg,#1E3A8A,#2563EB);border-radius:var(--r);padding:1.2rem;color:#fff;margin-bottom:1rem;box-shadow:0 4px 20px rgba(37,99,235,.3)}
+.totaux-title{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93C5FD;margin-bottom:.8rem}
+.totaux-line{display:flex;justify-content:space-between;align-items:center;padding:.3rem 0;border-top:1px solid rgba(255,255,255,.1)}
+.totaux-line:first-of-type{border-top:none}
+.totaux-key{font-size:.82rem;color:#BFDBFE}
+.totaux-val{font-size:.92rem;font-weight:600;color:#fff}
+.totaux-grand{margin-top:.8rem;padding-top:.8rem;border-top:2px solid rgba(255,255,255,.25);display:flex;justify-content:space-between;align-items:center}
+.totaux-grand-key{font-size:.85rem;font-weight:700;color:#DBEAFE}
+.totaux-grand-val{font-size:1.55rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+
+/* ── ACTIONS GRID ── */
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.act-btn{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1.1rem .75rem;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);cursor:pointer;font-family:inherit;transition:all .15s;box-shadow:var(--shadow-sm)}
+.act-btn:active{transform:scale(.97);box-shadow:none}
+.act-btn-icon{font-size:1.55rem}
+.act-btn-lbl{font-size:.76rem;font-weight:700;color:var(--text2);text-align:center;line-height:1.3}
+.act-blue{border-color:#BFDBFE;background:var(--blue-lt)}.act-blue .act-btn-lbl{color:var(--blue)}
+.act-teal{border-color:#99F6E4;background:var(--teal-lt)}.act-teal .act-btn-lbl{color:var(--teal)}
+.act-amber{border-color:#FDE68A;background:var(--amber-lt)}.act-amber .act-btn-lbl{color:var(--amber)}
+.act-indigo{border-color:#C7D2FE;background:#EEF2FF}.act-indigo .act-btn-lbl{color:var(--indigo)}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:200;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:600px;max-height:92dvh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,1rem);box-shadow:var(--shadow-lg);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-pill{width:40px;height:4px;background:var(--border);border-radius:2px;margin:.7rem auto .4rem}
+.modal-head{padding:.4rem 1.1rem .85rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.modal-title{font-size:1rem;font-weight:800}
+.modal-close{background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:30px;height:30px;border-radius:50%;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:1.1rem;display:flex;flex-direction:column;gap:.9rem}
+.modal-foot{padding:0 1.1rem 1rem;display:flex;gap:.7rem;flex-direction:column}
+
+/* ── APERÇU FACTURE ── */
+#apercu{display:none;background:var(--surface);border:2px dashed var(--blue);border-radius:var(--r);padding:1.3rem;font-size:.86rem;line-height:1.7;margin-bottom:1rem}
+#apercu.visible{display:block}
+#apercu h2{font-size:1.2rem;margin-bottom:.85rem;color:var(--blue)}
+#apercu .ap-label{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.18rem}
+#apercu .ap-val{font-size:.86rem;margin-bottom:.8rem}
+#apercu table{width:100%;border-collapse:collapse;margin-top:.8rem}
+#apercu thead th{background:var(--blue);color:#fff;padding:.4rem .65rem;font-size:.68rem}
+#apercu tbody td{padding:.38rem .65rem;border-bottom:1px solid var(--border);font-size:.8rem}
+#apercu .tl{display:flex;justify-content:space-between;margin-top:.35rem;font-size:.83rem;color:var(--text2)}
+#apercu .tg{font-size:1rem;font-weight:800;color:var(--blue);border-top:2px solid var(--blue);padding-top:.4rem;margin-top:.4rem}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom,0));left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:.65rem 1.3rem;border-radius:30px;font-size:.83rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap;z-index:999;box-shadow:var(--shadow-lg)}
+#toast.show{opacity:1}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--text3)}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem}
+.empty-title{font-size:.92rem;font-weight:700;color:var(--text2);margin-bottom:.3rem}
+.empty-sub{font-size:.8rem}
+
+/* ── SEC HDR ── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;gap:.5rem;flex-wrap:wrap}
+.sec-title{font-size:1rem;font-weight:800;color:var(--text)}
+.sec-hdr-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* ── ENTREPRISE PREVIEW ── */
+.ent-preview{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1.5px solid #BFDBFE;border-radius:var(--r);padding:1.1rem 1.2rem;margin-bottom:1rem;display:none}
+.ent-preview.visible{display:block}
+.ent-preview-title{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:.65rem;display:flex;align-items:center;justify-content:space-between}
+.ent-preview-name{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:.2rem}
+.ent-preview-info{font-size:.82rem;color:var(--text2);line-height:1.7}
+.ent-preview-badge{font-size:.68rem;background:var(--blue);color:#fff;padding:.15rem .55rem;border-radius:20px;font-weight:700}
+
+/* ── FACTURES LIST (multi-factures) ── */
+.fac-item{display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.fac-item:last-child{border-bottom:none}
+.fac-item:active{background:var(--surface2)}
+.fac-num-badge{background:var(--blue-lt);color:var(--blue);font-size:.72rem;font-weight:800;padding:.25rem .65rem;border-radius:20px;white-space:nowrap}
+.fac-status{font-size:.68rem;font-weight:700;padding:.18rem .55rem;border-radius:20px}
+.fac-status-ouvert{background:var(--amber-lt);color:var(--amber)}
+.fac-status-envoye{background:var(--blue-lt);color:var(--blue)}
+.fac-status-paye{background:var(--green-lt);color:var(--green)}
+
+/* ── CLIENT CHIP ── */
+.sel-client-chip{display:flex;align-items:center;gap:.75rem;padding:.85rem 1rem;background:var(--green-lt);border:1.5px solid #BBF7D0;border-radius:var(--r-sm)}
+.sel-client-avatar{width:36px;height:36px;border-radius:10px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:1rem;color:#fff;font-weight:800;flex-shrink:0}
+.sel-client-info{flex:1}
+.sel-client-name{font-size:.92rem;font-weight:700;color:var(--green)}
+.sel-client-sub{font-size:.75rem;color:var(--text3)}
+
+/* ── DEPL ITEM ── */
+.dep-card{display:flex;align-items:center;gap:.85rem;padding:.9rem 1rem;border-bottom:1px solid var(--border)}
+.dep-card:last-child{border-bottom:none}
+.dep-icon{width:40px;height:40px;border-radius:10px;background:var(--red-lt);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.dep-body{flex:1}
+.dep-name{font-size:.92rem;font-weight:700}
+.dep-sub{font-size:.76rem;color:var(--text3)}
+.dep-price{font-size:.95rem;font-weight:800;color:var(--red)}
+
+/* ── ADD BTNS PICKER ── */
+.add-btn-art{background:var(--blue-lt);border:1.5px solid #BFDBFE;border-radius:var(--r-sm);padding:.45rem .75rem;cursor:pointer;font-family:inherit;font-size:.78rem;font-weight:700;color:var(--blue);transition:all .15s;white-space:nowrap;min-height:36px}
+.add-btn-art:active{background:#BFDBFE}
+
+/* INFO BOX */
+.info-box{background:var(--amber-lt);border:1px solid #FDE68A;border-radius:var(--r-sm);padding:.8rem 1rem;font-size:.8rem;color:#92400E;line-height:1.5}
+
+/* ── DESKTOP ── */
+/* ── CHAT FAB ── */
+#fab-wa:hover,#fab-ms:hover{transform:scale(1.1)}
+#fab-wa:active,#fab-ms:active{transform:scale(.95)}
+.fab-tooltip{position:absolute;right:60px;top:50%;transform:translateY(-50%);background:var(--text);color:#fff;padding:.3rem .75rem;border-radius:20px;font-size:.75rem;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+
+@media(min-width:640px){
+  body{padding-bottom:0}
+  .bnav{display:none}
+  .dtabs{display:flex;gap:.4rem;padding:.5rem 1.2rem;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto}
+  .dtab{padding:.45rem 1rem;border-radius:var(--r-sm);border:1.5px solid transparent;background:none;cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:700;color:var(--text2);white-space:nowrap;display:flex;align-items:center;gap:.35rem;transition:all .15s}
+  .dtab.active{background:var(--blue-lt);color:var(--blue);border-color:#BFDBFE}
+  .sec{padding:1.5rem}
+}
+@media(max-width:639px){.dtabs{display:none}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="logo"><div class="logo-icon">🔑</div>FactureClé Pro</div>
+    <div class="hdr-badge">SERRURIER</div>
+  </div>
+</div>
+
+<!-- ONGLETS DESKTOP -->
+<div class="dtabs">
+  <button class="dtab active" onclick="goTo('s-factures')">📄 Factures</button>
+  <button class="dtab" onclick="goTo('s-clients')">👥 Clients</button>
+  <button class="dtab" onclick="goTo('s-catalogue')">📦 Catalogue</button>
+  <button class="dtab" onclick="goTo('s-deplacement')">🚗 Déplacements</button>
+  <button class="dtab" onclick="goTo('s-entreprise')">🏢 Entreprise</button>
+  <button class="dtab" onclick="goTo('s-rapports')">📊 Rapports & Backup</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     SECTION : LISTE FACTURES
+═══════════════════════════════════ -->
+<div id="s-factures" class="sec active">
+  <div class="sec-hdr">
+    <span class="sec-title">📄 Mes Factures</span>
+    <button class="btn btn-blue btn-sm" onclick="nouvelleFacture()">+ Nouvelle</button>
+  </div>
+  <div class="card"><div id="liste-factures"></div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SECTION : ÉDITEUR FACTURE
+═══════════════════════════════════ -->
+<div id="s-facture" class="sec">
+  <div class="sec-hdr">
+    <button class="btn btn-ghost btn-sm" onclick="goTo('s-factures')">← Retour</button>
+    <span class="sec-title" id="fac-titre-hdr">Nouvelle facture</span>
+    <button class="btn btn-blue btn-sm" onclick="sauverFacture()">💾 Sauver</button>
+  </div>
+
+  <!-- Infos facture -->
+  <div class="card">
+    <div class="ch"><div class="ch-icon" style="background:#FEF3C7">📋</div><span class="ch-title">Numéro & Date</span></div>
+    <div class="cb">
+      <div class="fr2">
+        <div class="field"><label>N° de facture</label><input id="fac-no" type="text" placeholder="FAC-2024-001"></div>
+        <div class="field"><label>Statut</label>
+          <select id="fac-statut">
+            <option value="ouvert">📂 Ouverte</option>
+            <option value="envoye">📤 Envoyée</option>
+            <option value="paye">✅ Payée</option>
+          </select>
+        </div>
+      </div>
+      <div class="fr2">
+        <div class="field"><label>Date</label><input id="fac-date" type="date"></div>
+        <div class="field"><label>Échéance</label><input id="fac-ech" type="date"></div>
+      </div>
+      <div class="field"><label>Conditions de paiement</label>
+        <select id="fac-cond">
+          <option>Dû à réception</option><option>Net 15 jours</option>
+          <option>Net 30 jours</option><option>Net 60 jours</option><option>Payé</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client -->
+  <div class="card">
+    <div class="ch"><div class="ch-icon" style="background:#CCFBF1">👤</div><span class="ch-title">Client</span>
+      <button class="btn btn-ghost btn-sm" onclick="ouvrirPickerClient()">Changer</button>
+    </div>
+    <div class="cb">
+      <div id="fac-client-zone">
+        <div class="empty" style="padding:1.5rem">
+          <div class="empty-icon">👤</div>
+          <div class="empty-title">Aucun client sélectionné</div>
+          <button class="btn btn-blue" style="margin-top:.75rem" onclick="ouvrirPickerClient()">🔍 Choisir un client</button>
+        </div>
+      </div>
+      <div class="field"><label>Description des travaux</label>
+        <textarea id="fac-desc" placeholder="Ex. : Remplacement serrure porte principale…"></textarea>
+      </div>
+      <div class="field"><label>Notes / Garantie</label>
+        <textarea id="fac-notes" placeholder="Ex. : Garantie 1 an pièces et main-d'œuvre."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Articles -->
+  <div class="card">
+    <div class="ch"><div class="ch-icon" style="background:#DBEAFE">🔧</div><span class="ch-title">Articles & Services</span></div>
+    <div class="taux-bar">
+      <span>⚡</span><label>Marge globale :</label>
+      <input id="taux-global" type="number" value="40" min="0" step="1" inputmode="numeric">
+      <span style="font-size:.8rem;color:var(--blue);font-weight:700">%</span>
+      <button class="btn btn-blue btn-sm" onclick="appliquerTaux()">Appliquer</button>
+    </div>
+    <div style="padding:.85rem 1rem;display:flex;gap:.6rem;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--surface2)">
+      <button class="btn btn-blue btn-sm" onclick="ouvrirCataloguePicker()">📦 Du catalogue</button>
+      <button class="btn btn-ghost btn-sm" onclick="ouvrirDeplPicker()">🚗 Déplacement</button>
+      <button class="btn btn-ghost btn-sm" onclick="ajouterLigneVide()">✏️ Manuel</button>
+    </div>
+    <div style="padding:.85rem 1rem" id="fac-lignes">
+      <div class="empty" style="padding:1.5rem">
+        <div class="empty-icon">📦</div>
+        <div class="empty-title">Aucun article</div>
+        <div class="empty-sub">Ajoutez depuis le catalogue</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Totaux -->
+  <div class="totaux-card">
+    <div class="totaux-title">📊 Récapitulatif</div>
+    <div class="totaux-line"><span class="totaux-key">Sous-total HT</span><span class="totaux-val" id="t-ht">0,00 $</span></div>
+    <div class="totaux-line"><span class="totaux-key">TPS 5%</span><span class="totaux-val" id="t-tps">0,00 $</span></div>
+    <div class="totaux-line"><span class="totaux-key">TVQ 9,975%</span><span class="totaux-val" id="t-tvq">0,00 $</span></div>
+    <div class="totaux-grand"><span class="totaux-grand-key">TOTAL TTC</span><span class="totaux-grand-val" id="t-ttc">0,00 $</span></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="act-grid">
+    <button class="act-btn act-blue" onclick="toggleApercu()"><div class="act-btn-icon">👁</div><div class="act-btn-lbl">Aperçu client</div></button>
+    <button class="act-btn act-amber" onclick="genererPDFFacture(false)"><div class="act-btn-icon">📄</div><div class="act-btn-lbl">Télécharger PDF</div></button>
+    <button class="act-btn act-teal" onclick="ouvrirEmailAvecPDF()"><div class="act-btn-icon">✉️</div><div class="act-btn-lbl">Courriel + PDF</div></button>
+    <button class="act-btn act-indigo" onclick="imprimerFacture()"><div class="act-btn-icon">🖨</div><div class="act-btn-lbl">Imprimer</div></button>
+  </div>
+  <div id="apercu"></div>
+
+  <!-- Boutons chat flottants -->
+  <div id="chat-fab" style="display:none;position:fixed;bottom:calc(72px + env(safe-area-inset-bottom,0) + .75rem);right:1rem;display:flex;flex-direction:column;gap:.55rem;z-index:40">
+    <button id="fab-wa" onclick="ouvrirWhatsApp()" title="Contacter via WhatsApp"
+      style="display:none;width:52px;height:52px;border-radius:50%;background:#25D366;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(37,211,102,.4);display:flex;align-items:center;justify-content:center;font-size:1.5rem;transition:transform .15s">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </button>
+    <button id="fab-ms" onclick="ouvrirMessenger()" title="Contacter via Messenger"
+      style="display:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#0078FF,#A033FF);border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,120,255,.4);display:flex;align-items:center;justify-content:center;font-size:1.5rem;transition:transform .15s">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.373 0 0 4.974 0 11.111c0 3.498 1.744 6.614 4.469 8.654V24l4.088-2.242c1.092.3 2.246.464 3.443.464 6.627 0 12-4.975 12-11.111S18.627 0 12 0zm1.191 14.963l-3.055-3.26-5.963 3.26L10.732 8l3.131 3.259L19.752 8l-6.561 6.963z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SECTION : CLIENTS
+═══════════════════════════════════ -->
+<div id="s-clients" class="sec">
+  <div class="sec-hdr">
+    <span class="sec-title">👥 Mes Clients</span>
+    <div class="sec-hdr-actions">
+      <button class="btn btn-ghost btn-sm" onclick="ouvrirImportCSV('clients')">⬆ CSV</button>
+      <button class="btn btn-green btn-sm" onclick="exporterCSVClients()">⬇ CSV</button>
+      <button class="btn btn-amber btn-sm" onclick="exporterPDFClients()">📄 PDF</button>
+      <button class="btn btn-blue btn-sm" onclick="ouvrirModalClient()">+ Nouveau</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="padding:.75rem 1rem;border-bottom:1px solid var(--border)">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" placeholder="Rechercher un client…" oninput="filtrerClients(this.value)" id="search-clients">
+      </div>
+    </div>
+    <div id="liste-clients"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SECTION : CATALOGUE
+═══════════════════════════════════ -->
+<div id="s-catalogue" class="sec">
+  <div class="sec-hdr">
+    <span class="sec-title">📦 Catalogue</span>
+    <div class="sec-hdr-actions">
+      <button class="btn btn-ghost btn-sm" onclick="ouvrirImportCSV('catalogue')">⬆ CSV</button>
+      <button class="btn btn-green btn-sm" onclick="exporterCSVArticles()">⬇ CSV</button>
+      <button class="btn btn-amber btn-sm" onclick="exporterPDFCatalogue()">📄 PDF</button>
+      <button class="btn btn-blue btn-sm" onclick="ouvrirModalArticle()">+ Nouveau</button>
+    </div>
+  </div>
+  <div class="art-cat-grid" id="cat-filtres"></div>
+  <div class="card"><div id="liste-articles"></div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SECTION : DÉPLACEMENTS
+═══════════════════════════════════ -->
+<div id="s-deplacement" class="sec">
+  <div class="sec-hdr">
+    <span class="sec-title">🚗 Frais de déplacement</span>
+    <button class="btn btn-blue btn-sm" onclick="ouvrirModalDeplacement()">+ Nouveau</button>
+  </div>
+  <div class="card"><div id="liste-depl"></div></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SECTION : ENTREPRISE
+═══════════════════════════════════ -->
+<div id="s-entreprise" class="sec">
+
+  <!-- APERÇU ENTREPRISE (après sauvegarde) -->
+  <div class="ent-preview" id="ent-preview">
+    <div class="ent-preview-title">
+      <span>🏢 Votre entreprise enregistrée</span>
+      <span class="ent-preview-badge">✓ Sauvegardé</span>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:1rem;flex-wrap:wrap">
+      <div id="prev-logo-wrap" style="display:none;width:64px;height:64px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--border);flex-shrink:0">
+        <img id="prev-logo" style="width:100%;height:100%;object-fit:contain">
+      </div>
+      <div style="flex:1">
+        <div class="ent-preview-name" id="prev-nom">—</div>
+        <div class="ent-preview-info" id="prev-info">—</div>
+        <div id="prev-links" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><div class="ch-icon" style="background:#DBEAFE">🏢</div>
+      <span class="ch-title">Informations entreprise</span>
+      <button class="btn btn-ghost btn-sm" id="btn-modifier-ent" onclick="toggleFormulaireEnt()" style="display:none">✏️ Modifier</button>
+    </div>
+    <div class="cb" id="form-ent">
+
+      <!-- LOGO -->
+      <div class="field">
+        <label>Logo de l'entreprise</label>
+        <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+          <div id="logo-preview-wrap" style="width:80px;height:80px;border:2px dashed var(--border);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;background:var(--surface2);overflow:hidden;flex-shrink:0">
+            <img id="logo-preview" style="display:none;width:100%;height:100%;object-fit:contain">
+            <span id="logo-placeholder" style="font-size:1.8rem">🏢</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:.5rem">
+            <label style="cursor:pointer" for="logo-file">
+              <div class="btn btn-ghost btn-sm btn-full" style="pointer-events:none">📷 Choisir un logo (PNG, JPG)</div>
+              <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="chargerLogo(this)">
+            </label>
+            <button class="btn btn-red btn-sm" onclick="supprimerLogo()" id="btn-suppr-logo" style="display:none">🗑 Supprimer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field"><label>Nom de l'entreprise</label><input id="ent-nom" type="text" placeholder="Serrurerie Dupont Inc."></div>
+      <div class="field"><label>Adresse complète</label><input id="ent-adresse" type="text" placeholder="123 rue Principale, Québec, QC G1A 1A1"></div>
+      <div class="fr2">
+        <div class="field"><label>Téléphone</label><input id="ent-tel" type="tel" placeholder="418-555-0100"></div>
+        <div class="field"><label>Courriel</label><input id="ent-email" type="email" placeholder="info@serrurier.ca"></div>
+      </div>
+      <div class="fr2">
+        <div class="field"><label>No. TPS</label><input id="ent-tps" type="text" placeholder="123456789 RT0001"></div>
+        <div class="field"><label>No. TVQ</label><input id="ent-tvq" type="text" placeholder="1234567890 TQ0001"></div>
+      </div>
+
+      <!-- SITE WEB + RÉSEAUX -->
+      <div style="border-top:1px solid var(--border);padding-top:.85rem;margin-top:-.1rem">
+        <div style="font-size:.72rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem">🌐 Présence en ligne</div>
+        <div class="field" style="margin-bottom:.75rem"><label>Site web</label>
+          <input id="ent-web" type="url" placeholder="https://www.votre-serrurier.ca">
+        </div>
+        <div class="fr2">
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:.35rem"><span style="background:#25D366;color:#fff;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">W</span> WhatsApp</label>
+            <input id="ent-whatsapp" type="tel" placeholder="14185550100" inputmode="numeric">
+            <div style="font-size:.65rem;color:var(--text3);margin-top:.2rem">Numéro sans espaces ni +</div>
+          </div>
+          <div class="field">
+            <label style="display:flex;align-items:center;gap:.35rem"><span style="background:#0078FF;color:#fff;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem">M</span> Messenger</label>
+            <input id="ent-messenger" type="text" placeholder="votre.page.facebook">
+            <div style="font-size:.65rem;color:var(--text3);margin-top:.2rem">Nom de votre page Facebook</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-blue btn-full" onclick="sauvegarderEntreprise()">💾 Sauvegarder l'entreprise</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SECTION : RAPPORTS & BACKUP
+═══════════════════════════════════ -->
+<div id="s-rapports" class="sec">
+
+  <!-- FILTRES -->
+  <div class="card">
+    <div class="ch"><div class="ch-icon" style="background:#EDE9FE">📊</div><span class="ch-title">Période du rapport</span></div>
+    <div class="cb">
+      <div class="fr2">
+        <div class="field"><label>Type de période</label>
+          <select id="rpt-type" onchange="changerTypePeriode()">
+            <option value="mensuel">📅 Mensuel</option>
+            <option value="annuel">📆 Annuel (1 jan → 31 déc)</option>
+            <option value="custom">🗓 Dates personnalisées</option>
+          </select>
+        </div>
+        <div class="field" id="rpt-annee-wrap"><label>Année</label>
+          <select id="rpt-annee" onchange="genererRapport()"></select>
+        </div>
+      </div>
+      <div id="rpt-mois-wrap" class="field"><label>Mois</label>
+        <select id="rpt-mois" onchange="genererRapport()">
+          <option value="0">Janvier</option><option value="1">Février</option>
+          <option value="2">Mars</option><option value="3">Avril</option>
+          <option value="4">Mai</option><option value="5">Juin</option>
+          <option value="6">Juillet</option><option value="7">Août</option>
+          <option value="8">Septembre</option><option value="9">Octobre</option>
+          <option value="10">Novembre</option><option value="11">Décembre</option>
+        </select>
+      </div>
+      <div id="rpt-custom-wrap" class="fr2" style="display:none">
+        <div class="field"><label>Date début</label><input id="rpt-debut" type="date" onchange="genererRapport()"></div>
+        <div class="field"><label>Date fin</label><input id="rpt-fin" type="date" onchange="genererRapport()"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS RÉSUMÉ -->
+  <div id="rpt-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem"></div>
+
+  <!-- LISTE FACTURES DU RAPPORT -->
+  <div class="card" id="rpt-card" style="display:none">
+    <div class="ch"><div class="ch-icon" style="background:#DCFCE7">📄</div>
+      <span class="ch-title" id="rpt-titre">Factures</span>
+      <button class="btn btn-green btn-sm" onclick="exporterRapportCSV()">⬇ CSV</button>
+    </div>
+    <div id="rpt-liste"></div>
+  </div>
+
+  <!-- BACKUP -->
+  <div class="card">
+    <div class="ch"><div class="ch-icon" style="background:#FEE2E2">💾</div><span class="ch-title">Sauvegarde & Restauration</span></div>
+    <div class="cb">
+      <div style="font-size:.85rem;color:var(--text2);line-height:1.6">
+        Exportez une copie complète de toutes vos données (factures, clients, catalogue, déplacements, entreprise) dans un fichier <strong>.json</strong>. Vous pourrez le restaurer plus tard.
+      </div>
+      <button class="btn btn-blue btn-full" onclick="exporterBackup()">📤 Exporter backup complet (.json)</button>
+      <div style="border-top:1px solid var(--border);padding-top:.85rem">
+        <div style="font-size:.85rem;color:var(--text2);margin-bottom:.65rem;line-height:1.6">
+          Restaurer depuis un fichier backup <strong>.json</strong> exporté précédemment.<br>
+          <span style="color:var(--red);font-weight:700">⚠ Attention :</span> les données actuelles seront remplacées.
+        </div>
+        <label style="display:block;cursor:pointer" for="import-file">
+          <div class="btn btn-amber btn-full" style="pointer-events:none">📥 Importer un backup (.json)</div>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importerBackup(this)">
+        </label>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bnav">
+  <button class="nb active" id="nb-factures" onclick="goTo('s-factures')"><div class="nb-icon">📄</div><div class="nb-lbl">Factures</div></button>
+  <button class="nb" id="nb-clients" onclick="goTo('s-clients')"><div class="nb-icon">👥</div><div class="nb-lbl">Clients</div></button>
+  <button class="nb" id="nb-catalogue" onclick="goTo('s-catalogue')"><div class="nb-icon">📦</div><div class="nb-lbl">Catalogue</div></button>
+  <button class="nb" id="nb-deplacement" onclick="goTo('s-deplacement')"><div class="nb-icon">🚗</div><div class="nb-lbl">Déplace.</div></button>
+  <button class="nb" id="nb-entreprise" onclick="goTo('s-entreprise')"><div class="nb-icon">🏢</div><div class="nb-lbl">Entreprise</div></button>
+  <button class="nb" id="nb-rapports" onclick="goTo('s-rapports')"><div class="nb-icon">📊</div><div class="nb-lbl">Rapports</div></button>
+</nav>
+
+<!-- ══ MODAL CLIENT ══ -->
+<div class="modal-bg" id="modal-client">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head"><span class="modal-title" id="modal-client-title">👤 Nouveau client</span><button class="modal-close" onclick="fermerModal('modal-client')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-client-id">
+      <div class="field"><label>Nom / Entreprise</label><input id="cli-nom" type="text" placeholder="Jean Tremblay" autocomplete="off"></div>
+      <div class="field"><label>Adresse</label><input id="cli-adresse" type="text" placeholder="456 avenue des Érables, Québec"></div>
+      <div class="fr2">
+        <div class="field"><label>Téléphone</label><input id="cli-tel" type="tel" placeholder="418-555-9999"></div>
+        <div class="field"><label>Courriel</label><input id="cli-email" type="email" placeholder="jean@exemple.com"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="cli-notes" placeholder="Remarques, type de serrure habituel…" style="min-height:60px"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-blue btn-full" onclick="sauvegarderClient()">💾 Sauvegarder</button>
+      <button class="btn btn-ghost btn-full" onclick="fermerModal('modal-client')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL ARTICLE ══ -->
+<div class="modal-bg" id="modal-article">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head"><span class="modal-title" id="modal-art-title">📦 Nouvel article</span><button class="modal-close" onclick="fermerModal('modal-article')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-art-id">
+      <div class="field"><label>Description</label><input id="art-nom" type="text" placeholder="Cylindre Mul-T-Lock MT5+" autocomplete="off"></div>
+      <div class="field"><label>Catégorie</label>
+        <select id="art-cat">
+          <option value="serrure">🔒 Serrure</option><option value="cylindre">🔧 Cylindre</option>
+          <option value="verrou">🔩 Verrou</option><option value="cle">🗝 Clé / Copie</option>
+          <option value="main">👷 Main-d'œuvre</option><option value="autre">📦 Autre</option>
+        </select>
+      </div>
+      <div class="fr2">
+        <div class="field"><label>Prix achat ($)</label><input id="art-achat" type="number" placeholder="0.00" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="field"><label>Marge (%)</label><input id="art-marge" type="number" placeholder="40" step="1" min="0" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label>Unité</label>
+        <select id="art-unite"><option>unité</option><option>heure</option><option>forfait</option><option>m²</option><option>lot</option></select>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="art-notes" placeholder="Détails, compatibilité…" style="min-height:60px"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-blue btn-full" onclick="sauvegarderArticle()">💾 Sauvegarder</button>
+      <button class="btn btn-ghost btn-full" onclick="fermerModal('modal-article')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL DÉPLACEMENT ══ -->
+<div class="modal-bg" id="modal-depl">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head"><span class="modal-title" id="modal-depl-title">🚗 Tarif déplacement</span><button class="modal-close" onclick="fermerModal('modal-depl')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-depl-id">
+      <div class="field"><label>Nom / Zone</label><input id="depl-nom" type="text" placeholder="Ex. : Québec centre-ville" autocomplete="off"></div>
+      <div class="fr2">
+        <div class="field"><label>Montant ($)</label><input id="depl-montant" type="number" placeholder="25.00" step="0.01" min="0" inputmode="decimal"></div>
+        <div class="field"><label>Type</label>
+          <select id="depl-type"><option>Forfait fixe</option><option>Par km</option><option>À l'heure</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="depl-notes" placeholder="Urgence, nuit, fin de semaine…" style="min-height:60px"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-blue btn-full" onclick="sauvegarderDeplacement()">💾 Sauvegarder</button>
+      <button class="btn btn-ghost btn-full" onclick="fermerModal('modal-depl')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL PICKER CLIENT ══ -->
+<div class="modal-bg" id="modal-pick-client">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head"><span class="modal-title">🔍 Choisir un client</span><button class="modal-close" onclick="fermerModal('modal-pick-client')">✕</button></div>
+    <div class="modal-body" style="gap:.6rem">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" placeholder="Rechercher…" oninput="filtrerPickerClients(this.value)" id="pick-cli-search" autocomplete="off">
+      </div>
+      <div id="pick-cli-list"></div>
+      <button class="btn btn-ghost btn-full" onclick="fermerModal('modal-pick-client');ouvrirModalClient()">+ Créer un nouveau client</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL PICKER CATALOGUE ══ -->
+<div class="modal-bg" id="modal-pick-art">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head"><span class="modal-title">📦 Ajouter des articles</span><button class="modal-close" onclick="fermerModal('modal-pick-art')">✕</button></div>
+    <div class="modal-body" style="gap:.6rem">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" placeholder="Rechercher un article…" oninput="filtrerPickerArticles(this.value)" id="pick-art-search" autocomplete="off">
+      </div>
+      <div id="pick-art-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL PICKER DÉPL ══ -->
+<div class="modal-bg" id="modal-pick-depl">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head"><span class="modal-title">🚗 Frais de déplacement</span><button class="modal-close" onclick="fermerModal('modal-pick-depl')">✕</button></div>
+    <div class="modal-body" style="gap:.6rem">
+      <div id="pick-depl-list"></div>
+      <button class="btn btn-ghost btn-full" onclick="fermerModal('modal-pick-depl');ouvrirModalDeplacement()">+ Créer un nouveau tarif</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL IMPORT CSV ══ -->
+<div class="modal-bg" id="modal-import-csv">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head">
+      <span class="modal-title" id="import-csv-title">⬆ Importer CSV</span>
+      <button class="modal-close" onclick="fermerModal('modal-import-csv')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-box" id="import-csv-format">
+        💡 Format CSV attendu…
+      </div>
+      <div class="field">
+        <label>Sélectionner le fichier CSV</label>
+        <label style="cursor:pointer" for="csv-file-input">
+          <div class="btn btn-blue btn-full" style="pointer-events:none">📂 Choisir un fichier .csv</div>
+          <input type="file" id="csv-file-input" accept=".csv,.txt" style="display:none" onchange="lireCSV(this)">
+        </label>
+      </div>
+      <div id="csv-preview" style="display:none">
+        <div style="font-size:.78rem;font-weight:700;color:var(--green);margin-bottom:.5rem" id="csv-preview-info"></div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.75rem;font-size:.78rem;max-height:180px;overflow-y:auto;font-family:monospace;color:var(--text2)" id="csv-preview-data"></div>
+      </div>
+    </div>
+    <div class="modal-foot" id="import-csv-foot" style="display:none">
+      <button class="btn btn-blue btn-full" id="btn-confirmer-import" onclick="confirmerImportCSV()">✅ Importer ces données</button>
+      <button class="btn btn-ghost btn-full" onclick="fermerModal('modal-import-csv')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL EMAIL ══ -->
+<div class="modal-bg" id="modal-email">
+  <div class="modal">
+    <div class="modal-pill"></div>
+    <div class="modal-head"><span class="modal-title">✉️ Envoyer la facture</span><button class="modal-close" onclick="fermerModal('modal-email')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Destinataire</label><input id="email-dest" type="email" inputmode="email" placeholder="client@exemple.com"></div>
+      <div class="field"><label>CC</label><input id="email-cc" type="email" inputmode="email" placeholder="comptabilite@entreprise.ca"></div>
+      <div class="field"><label>Objet</label><input id="email-objet" type="text"></div>
+      <div class="field"><label>Message</label><textarea id="email-msg" style="min-height:130px"></textarea></div>
+      <div id="email-pdf-box" style="background:var(--green-lt);border:1px solid #BBF7D0;border-radius:var(--r-sm);padding:.85rem 1rem;font-size:.82rem;color:#14532D;line-height:1.6;display:none">
+        <strong>📎 PDF prêt !</strong> Le fichier <span id="email-pdf-nom" style="font-family:monospace;font-weight:700"></span> a été téléchargé.<br>
+        Attachez-le manuellement dans votre messagerie après l'avoir ouvert.
+      </div>
+      <div class="info-box">💡 Cliquez d'abord <strong>« Générer & télécharger PDF »</strong> puis <strong>« Ouvrir la messagerie »</strong> — attachez le PDF téléchargé à votre courriel.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-amber btn-full" onclick="genererPDFFacture(true)">📄 1. Générer &amp; télécharger PDF</button>
+      <button class="btn btn-teal btn-full" onclick="envoyerEmail()">✉️ 2. Ouvrir la messagerie</button>
+      <button class="btn btn-ghost btn-full" onclick="fermerModal('modal-email')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//   DONNÉES
+// ══════════════════════════════════════════
+let db = { clients:[], articles:[], deplacements:[], factures:[], entreprise:{} };
+let cid=10, aid=10, did=10, fid=10;
+
+// Facture en cours d'édition
+let facEnCours = null; // objet facture
+let facClient  = null;
+let facLignes  = [];
+let facLigneCpt= 0;
+
+// ══ NAVIGATION ══
+const SECTIONS_MAP = {
+  's-factures':'nb-factures','s-facture':null,
+  's-clients':'nb-clients','s-catalogue':'nb-catalogue',
+  's-deplacement':'nb-deplacement','s-entreprise':'nb-entreprise',
+  's-rapports':'nb-rapports'
+};
+const DTAB_IDX = {'s-factures':0,'s-clients':1,'s-catalogue':2,'s-deplacement':3,'s-entreprise':4,'s-rapports':5};
+
+function goTo(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nb,.dtab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const nb=SECTIONS_MAP[id]; if(nb) document.getElementById(nb).classList.add('active');
+  const tabs=document.querySelectorAll('.dtab');
+  if(DTAB_IDX[id]!==undefined && tabs[DTAB_IDX[id]]) tabs[DTAB_IDX[id]].classList.add('active');
+  if(id==='s-factures') renderFactures();
+  if(id==='s-clients') renderClients();
+  if(id==='s-catalogue') renderCatalogue();
+  if(id==='s-deplacement') renderDeplacements();
+  if(id==='s-entreprise') afficherPreviewEntreprise();
+  if(id==='s-rapports') initRapports();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══ MODALS ══
+function ouvrirModal(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function fermerModal(id){ document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{ if(e.target===bg) fermerModal(bg.id); });
+});
+
+// ══ UTILS ══
+function fmt(n){ return n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+function v(id){ return (document.getElementById(id)||{}).value||''; }
+function sv(id,val){ const el=document.getElementById(id); if(el) el.value=val||''; }
+function initials(nom){ return (nom||'?').split(' ').map(w=>w[0]).join('').toUpperCase().substring(0,2); }
+function catClass(c){ return 'cat-'+(c||'autre'); }
+function catEmoji(c){return{serrure:'🔒',cylindre:'🔧',verrou:'🔩',cle:'🗝',main:'👷',deplacement:'🚗',autre:'📦'}[c]||'📦';}
+
+// ══════════════════════════════════════════
+//   ENTREPRISE
+// ══════════════════════════════════════════
+
+// ── Logo
+function chargerLogo(input){
+  const file=input.files[0]; if(!file) return;
+  if(file.size>2*1024*1024){ toast('⚠ Logo trop grand (max 2 Mo)'); return; }
+  const reader=new FileReader();
+  reader.onload=e=>{
+    db.entreprise.logo=e.target.result;
+    afficherLogoPreview(e.target.result);
+    sauverDB(); toast('Logo chargé ✓');
+  };
+  reader.readAsDataURL(file);
+}
+
+function afficherLogoPreview(src){
+  const img=document.getElementById('logo-preview');
+  const ph=document.getElementById('logo-placeholder');
+  const btn=document.getElementById('btn-suppr-logo');
+  if(src){ img.src=src; img.style.display='block'; ph.style.display='none'; btn.style.display=''; }
+  else { img.style.display='none'; ph.style.display=''; btn.style.display='none'; }
+}
+
+function supprimerLogo(){
+  delete db.entreprise.logo;
+  document.getElementById('logo-file').value='';
+  afficherLogoPreview(null);
+  sauverDB(); toast('Logo supprimé');
+}
+
+function sauvegarderEntreprise(){
+  const nom=v('ent-nom').trim();
+  if(!nom){ toast('⚠ Entrez le nom de votre entreprise'); return; }
+  const logo=db.entreprise.logo||null; // conserver logo existant
+  db.entreprise={
+    nom, adresse:v('ent-adresse'), tel:v('ent-tel'), email:v('ent-email'),
+    tps:v('ent-tps'), tvq:v('ent-tvq'),
+    web:v('ent-web'), whatsapp:v('ent-whatsapp'), messenger:v('ent-messenger'),
+    logo
+  };
+  sauverDB();
+  afficherPreviewEntreprise();
+  majBoutonsChatFab();
+  document.getElementById('form-ent').style.display='none';
+  document.getElementById('btn-modifier-ent').style.display='';
+  toast('Entreprise sauvegardée ✓');
+}
+
+function toggleFormulaireEnt(){
+  const form=document.getElementById('form-ent');
+  const visible=form.style.display!=='none';
+  form.style.display=visible?'none':'';
+  document.getElementById('btn-modifier-ent').textContent=visible?'✏️ Modifier':'✕ Fermer';
+}
+
+function afficherPreviewEntreprise(){
+  const e=db.entreprise;
+  const el=document.getElementById('ent-preview');
+  if(!e||!e.nom){ el.classList.remove('visible'); return; }
+  el.classList.add('visible');
+  document.getElementById('prev-nom').textContent=e.nom;
+  document.getElementById('prev-info').innerHTML=[
+    e.adresse,
+    [e.tel,e.email].filter(Boolean).join(' · '),
+    e.tps?'TPS: '+e.tps:'',
+    e.tvq?'TVQ: '+e.tvq:''
+  ].filter(Boolean).join('<br>');
+
+  // Logo dans preview
+  const logoWrap=document.getElementById('prev-logo-wrap');
+  const logoImg=document.getElementById('prev-logo');
+  if(e.logo){ logoWrap.style.display='block'; logoImg.src=e.logo; }
+  else { logoWrap.style.display='none'; }
+
+  // Liens (web, WhatsApp, Messenger)
+  const linksEl=document.getElementById('prev-links');
+  const links=[];
+  if(e.web) links.push(`<a href="${esc(e.web)}" target="_blank" style="display:inline-flex;align-items:center;gap:.3rem;background:#EFF6FF;color:var(--blue);padding:.25rem .7rem;border-radius:20px;font-size:.75rem;font-weight:700;text-decoration:none;border:1px solid #BFDBFE">🌐 Site web</a>`);
+  if(e.whatsapp) links.push(`<a href="https://wa.me/${e.whatsapp}" target="_blank" style="display:inline-flex;align-items:center;gap:.3rem;background:#F0FDF4;color:#16A34A;padding:.25rem .7rem;border-radius:20px;font-size:.75rem;font-weight:700;text-decoration:none;border:1px solid #BBF7D0"><svg width="13" height="13" viewBox="0 0 24 24" fill="#16A34A"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a>`);
+  if(e.messenger) links.push(`<a href="https://m.me/${e.messenger}" target="_blank" style="display:inline-flex;align-items:center;gap:.3rem;background:#EFF6FF;color:#0078FF;padding:.25rem .7rem;border-radius:20px;font-size:.75rem;font-weight:700;text-decoration:none;border:1px solid #BFDBFE"><svg width="13" height="13" viewBox="0 0 24 24" fill="#0078FF"><path d="M12 0C5.373 0 0 4.974 0 11.111c0 3.498 1.744 6.614 4.469 8.654V24l4.088-2.242c1.092.3 2.246.464 3.443.464 6.627 0 12-4.975 12-11.111S18.627 0 12 0zm1.191 14.963l-3.055-3.26-5.963 3.26L10.732 8l3.131 3.259L19.752 8l-6.561 6.963z"/></svg> Messenger</a>`);
+  linksEl.innerHTML=links.join('');
+
+  // Pré-remplir champs
+  sv('ent-nom',e.nom); sv('ent-adresse',e.adresse); sv('ent-tel',e.tel);
+  sv('ent-email',e.email); sv('ent-tps',e.tps); sv('ent-tvq',e.tvq);
+  sv('ent-web',e.web||''); sv('ent-whatsapp',e.whatsapp||''); sv('ent-messenger',e.messenger||'');
+  if(e.logo) afficherLogoPreview(e.logo);
+
+  document.getElementById('form-ent').style.display='none';
+  document.getElementById('btn-modifier-ent').style.display='';
+}
+
+// ── Boutons chat flottants (FAB) sur la page facture
+function majBoutonsChatFab(){
+  const e=db.entreprise||{};
+  const fabWa=document.getElementById('fab-wa');
+  const fabMs=document.getElementById('fab-ms');
+  if(fabWa) fabWa.style.display=e.whatsapp?'flex':'none';
+  if(fabMs) fabMs.style.display=e.messenger?'flex':'none';
+}
+
+function ouvrirWhatsApp(){
+  const e=db.entreprise||{};
+  if(!e.whatsapp){ toast('Ajoutez votre numéro WhatsApp dans Entreprise'); return; }
+  const cli=facClient;
+  const noFac=v('fac-no')||'';
+  const ttc=document.getElementById('t-ttc')?.textContent||'';
+  const msg=encodeURIComponent(`Bonjour,\n\nJe vous contacte au sujet de la facture ${noFac} d'un montant de ${ttc}.\n\n${cli?'Client : '+cli.nom:''}`.trim());
+  window.open(`https://wa.me/${e.whatsapp}?text=${msg}`,'_blank');
+}
+
+function ouvrirMessenger(){
+  const e=db.entreprise||{};
+  if(!e.messenger){ toast('Ajoutez votre page Messenger dans Entreprise'); return; }
+  window.open(`https://m.me/${e.messenger}`,'_blank');
+}
+
+// ══════════════════════════════════════════
+//   FACTURES (multi)
+// ══════════════════════════════════════════
+function nouvelleFacture(){
+  facEnCours=null; facClient=null; facLignes=[]; facLigneCpt=0;
+  const today=new Date().toISOString().split('T')[0];
+  const d30=new Date(); d30.setDate(d30.getDate()+30);
+  sv('fac-no','FAC-'+new Date().getFullYear()+'-'+String(Math.floor(Math.random()*900)+100));
+  sv('fac-date',today); sv('fac-ech',d30.toISOString().split('T')[0]);
+  sv('fac-cond','Dû à réception'); sv('fac-statut','ouvert');
+  sv('fac-desc',''); sv('fac-notes','');
+  document.getElementById('fac-titre-hdr').textContent='Nouvelle facture';
+  afficherClientFacture(); renderFacLignes(); calcTotaux();
+  document.getElementById('apercu').classList.remove('visible');
+  goTo('s-facture');
+  majBoutonsChatFab();
+}
+
+function ouvrirFacture(id){
+  const f=db.factures.find(x=>x.id===id);
+  if(!f) return;
+  facEnCours=f;
+  facClient=f.client||null;
+  facLignes=JSON.parse(JSON.stringify(f.lignes||[]));
+  facLigneCpt=facLignes.reduce((m,l)=>Math.max(m,l.id||0),0);
+  sv('fac-no',f.no); sv('fac-date',f.date); sv('fac-ech',f.ech);
+  sv('fac-cond',f.cond); sv('fac-statut',f.statut||'ouvert');
+  sv('fac-desc',f.desc); sv('fac-notes',f.notes);
+  document.getElementById('fac-titre-hdr').textContent='Facture '+f.no;
+  afficherClientFacture(); renderFacLignes(); calcTotaux();
+  document.getElementById('apercu').classList.remove('visible');
+  goTo('s-facture');
+  majBoutonsChatFab();
+}
+
+function supprimerFacture(id){
+  if(!confirm('Supprimer cette facture ?')) return;
+  db.factures=db.factures.filter(x=>x.id!==id);
+  sauverDB(); renderFactures();
+}
+
+function sauverFacture(){
+  const id=facEnCours?facEnCours.id:String(++fid);
+  const obj={
+    id,
+    no:v('fac-no'),
+    date:v('fac-date'),
+    ech:v('fac-ech'),
+    cond:v('fac-cond'),
+    statut:v('fac-statut'),
+    desc:v('fac-desc'),
+    notes:v('fac-notes'),
+    client:facClient?JSON.parse(JSON.stringify(facClient)):null,
+    lignes:JSON.parse(JSON.stringify(facLignes)),
+    total:facLignes.reduce((s,l)=>s+l.qty*facPV(l),0),
+    modifie:new Date().toISOString()
+  };
+  const idx=db.factures.findIndex(x=>x.id===id);
+  if(idx>=0) db.factures[idx]=obj;
+  else db.factures.push(obj);
+  facEnCours=obj;
+  sauverDB();
+  toast('Facture sauvegardée ✓');
+  // Mettre à jour le titre header
+  document.getElementById('fac-titre-hdr').textContent='Facture '+obj.no;
+}
+
+function renderFactures(){
+  const el=document.getElementById('liste-factures');
+  if(!db.factures.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">📄</div><div class="empty-title">Aucune facture</div><div class="empty-sub">Créez votre première facture</div></div>`;
+    return;
+  }
+  const statusLabel={ouvert:'📂 Ouverte',envoye:'📤 Envoyée',paye:'✅ Payée'};
+  const statusClass={ouvert:'fac-status-ouvert',envoye:'fac-status-envoye',paye:'fac-status-paye'};
+  const sorted=[...db.factures].reverse();
+  el.innerHTML=sorted.map(f=>{
+    const ht=f.total||0, tps=ht*.05, tvq=ht*.09975, ttc=ht+tps+tvq;
+    const modif=f.modifie?` · Modifié ${new Date(f.modifie).toLocaleDateString('fr-CA')}`:'';
+    return `<div class="fac-item" onclick="ouvrirFacture('${f.id}')">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem;flex-wrap:wrap">
+          <span class="fac-num-badge">${esc(f.no)}</span>
+          <span class="fac-status ${statusClass[f.statut]||'fac-status-ouvert'}">${statusLabel[f.statut]||'📂 Ouverte'}</span>
+        </div>
+        <div style="font-size:.88rem;font-weight:700;color:var(--text)">${f.client?esc(f.client.nom):'<span style="color:var(--text3)">Sans client</span>'}</div>
+        <div style="font-size:.73rem;color:var(--text3)">${f.date||'—'} · ${f.lignes?f.lignes.length:0} article(s)${modif}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;margin-right:.4rem">
+        <div style="font-size:1rem;font-weight:800;color:var(--blue)">${fmt(ttc)} $</div>
+        <div style="font-size:.72rem;color:var(--text3)">TTC</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;flex-shrink:0">
+        <button class="btn-li-edit" title="Modifier" onclick="event.stopPropagation();ouvrirFacture('${f.id}')">✏️</button>
+        <button class="btn-li-del" title="Supprimer" onclick="event.stopPropagation();supprimerFacture('${f.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//   CLIENTS
+// ══════════════════════════════════════════
+function ouvrirModalClient(id=null){
+  sv('edit-client-id',id||'');
+  const title=document.getElementById('modal-client-title');
+  if(id){
+    const c=db.clients.find(x=>x.id===id); if(!c) return;
+    title.textContent='✏️ Modifier client';
+    sv('cli-nom',c.nom); sv('cli-adresse',c.adresse); sv('cli-tel',c.tel); sv('cli-email',c.email); sv('cli-notes',c.notes);
+  } else {
+    title.textContent='👤 Nouveau client';
+    ['cli-nom','cli-adresse','cli-tel','cli-email','cli-notes'].forEach(i=>sv(i,''));
+  }
+  ouvrirModal('modal-client');
+  setTimeout(()=>document.getElementById('cli-nom').focus(),300);
+}
+
+function sauvegarderClient(){
+  const nom=v('cli-nom').trim();
+  if(!nom){ toast('⚠ Entrez un nom de client'); return; }
+  const id=v('edit-client-id');
+  const obj={id:id||String(++cid),nom,adresse:v('cli-adresse'),tel:v('cli-tel'),email:v('cli-email'),notes:v('cli-notes')};
+  if(id){ const i=db.clients.findIndex(x=>x.id===id); if(i>=0) db.clients[i]=obj; }
+  else db.clients.push(obj);
+  sauverDB(); fermerModal('modal-client'); renderClients();
+  toast('Client sauvegardé ✓');
+}
+
+function supprimerClient(id){
+  if(!confirm('Supprimer ce client ?')) return;
+  db.clients=db.clients.filter(x=>x.id!==id);
+  sauverDB(); renderClients();
+}
+
+function renderClients(filtre=''){
+  const el=document.getElementById('liste-clients');
+  const list=db.clients.filter(c=>!filtre||(c.nom+c.adresse+c.tel+c.email).toLowerCase().includes(filtre.toLowerCase()));
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">${filtre?'Aucun résultat':'Aucun client'}</div><div class="empty-sub">Ajoutez votre premier client</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(c=>`
+    <div class="list-item">
+      <div class="li-avatar" style="background:var(--blue-lt);color:var(--blue)">${initials(c.nom)}</div>
+      <div class="li-body">
+        <div class="li-name">${esc(c.nom)}</div>
+        <div class="li-sub">${esc(c.tel||c.email||c.adresse||'Aucune info')}</div>
+      </div>
+      <div class="li-actions">
+        <button class="btn-li-edit" onclick="ouvrirModalClient('${c.id}')">✏️</button>
+        <button class="btn-li-del" onclick="supprimerClient('${c.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+function filtrerClients(val){ renderClients(val); }
+
+// Export CSV clients
+function exporterCSVClients(){
+  if(!db.clients.length){ toast('Aucun client à exporter'); return; }
+  const head='Nom;Adresse;Téléphone;Courriel;Notes';
+  const rows=db.clients.map(c=>[c.nom,c.adresse,c.tel,c.email,c.notes].map(x=>`"${(x||'').replace(/"/g,'""')}"`).join(';'));
+  telechargerCSV([head,...rows].join('\n'),'clients-facturecle.csv');
+  toast('Export CSV clients ✓');
+}
+
+// ══════════════════════════════════════════
+//   CATALOGUE ARTICLES
+// ══════════════════════════════════════════
+let catFiltre='tous';
+
+function ouvrirModalArticle(id=null){
+  sv('edit-art-id',id||'');
+  const title=document.getElementById('modal-art-title');
+  if(id){
+    const a=db.articles.find(x=>x.id===id); if(!a) return;
+    title.textContent='✏️ Modifier article';
+    sv('art-nom',a.nom); sv('art-cat',a.cat); sv('art-achat',a.achat); sv('art-marge',a.marge); sv('art-unite',a.unite||'unité'); sv('art-notes',a.notes);
+  } else {
+    title.textContent='📦 Nouvel article';
+    ['art-nom','art-achat','art-marge','art-notes'].forEach(i=>sv(i,''));
+    sv('art-cat','serrure'); sv('art-unite','unité');
+  }
+  ouvrirModal('modal-article');
+  setTimeout(()=>document.getElementById('art-nom').focus(),300);
+}
+
+function sauvegarderArticle(){
+  const nom=v('art-nom').trim();
+  if(!nom){ toast('⚠ Entrez une description'); return; }
+  const id=v('edit-art-id');
+  const obj={id:id||String(++aid),nom,cat:v('art-cat'),achat:parseFloat(v('art-achat'))||0,marge:parseFloat(v('art-marge'))||0,unite:v('art-unite')||'unité',notes:v('art-notes')};
+  if(id){ const i=db.articles.findIndex(x=>x.id===id); if(i>=0) db.articles[i]=obj; }
+  else db.articles.push(obj);
+  sauverDB(); fermerModal('modal-article'); renderCatalogue();
+  toast('Article sauvegardé ✓');
+}
+
+function supprimerArticle(id){
+  if(!confirm('Supprimer cet article ?')) return;
+  db.articles=db.articles.filter(x=>x.id!==id);
+  sauverDB(); renderCatalogue();
+}
+
+function renderCatFiltres(){
+  const cats=['tous','serrure','cylindre','verrou','cle','main','autre'];
+  const labels={tous:'Tous',serrure:'🔒 Serrures',cylindre:'🔧 Cylindres',verrou:'🔩 Verrous',cle:'🗝 Clés',main:'👷 Main-d\'œuvre',autre:'📦 Autre'};
+  document.getElementById('cat-filtres').innerHTML=cats.map(c=>`<button class="art-cat-btn${catFiltre===c?' active':''}" onclick="setCatFiltre('${c}')">${labels[c]}</button>`).join('');
+}
+function setCatFiltre(c){ catFiltre=c; renderCatFiltres(); renderCatalogue(); }
+
+function renderCatalogue(){
+  renderCatFiltres();
+  const el=document.getElementById('liste-articles');
+  const list=catFiltre==='tous'?db.articles:db.articles.filter(a=>a.cat===catFiltre);
+  if(!list.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">📦</div><div class="empty-title">Aucun article</div><div class="empty-sub">Ajoutez vos articles au catalogue</div></div>`;
+    return;
+  }
+  const pv=a=>a.achat*(1+a.marge/100);
+  el.innerHTML=list.map(a=>`
+    <div class="list-item">
+      <div class="li-avatar" style="background:var(--blue-lt)">${catEmoji(a.cat)}</div>
+      <div class="li-body">
+        <div class="li-name">${esc(a.nom)}</div>
+        <div class="li-sub"><span class="cat-tag ${catClass(a.cat)}">${a.cat}</span> · Achat: ${fmt(a.achat)}$ · Vente: ${fmt(pv(a))}$ (${a.marge}%) · ${a.unite}</div>
+      </div>
+      <div class="li-actions">
+        <button class="btn-li-edit" onclick="ouvrirModalArticle('${a.id}')">✏️</button>
+        <button class="btn-li-del" onclick="supprimerArticle('${a.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// Export CSV articles
+function exporterCSVArticles(){
+  if(!db.articles.length){ toast('Aucun article à exporter'); return; }
+  const head='Description;Catégorie;Prix achat ($);Marge (%);Prix vente ($);Unité;Notes';
+  const rows=db.articles.map(a=>{
+    const pv=(a.achat*(1+a.marge/100)).toFixed(2);
+    return [a.nom,a.cat,a.achat.toFixed(2),a.marge,pv,a.unite,a.notes].map(x=>`"${(String(x||'')).replace(/"/g,'""')}"`).join(';');
+  });
+  telechargerCSV([head,...rows].join('\n'),'catalogue-facturecle.csv');
+  toast('Export CSV catalogue ✓');
+}
+
+// ══════════════════════════════════════════
+//   DÉPLACEMENTS
+// ══════════════════════════════════════════
+function ouvrirModalDeplacement(id=null){
+  sv('edit-depl-id',id||'');
+  const title=document.getElementById('modal-depl-title');
+  if(id){
+    const d=db.deplacements.find(x=>x.id===id); if(!d) return;
+    title.textContent='✏️ Modifier déplacement';
+    sv('depl-nom',d.nom); sv('depl-montant',d.montant); sv('depl-type',d.type); sv('depl-notes',d.notes);
+  } else {
+    title.textContent='🚗 Nouveau tarif déplacement';
+    ['depl-nom','depl-montant','depl-notes'].forEach(i=>sv(i,'')); sv('depl-type','Forfait fixe');
+  }
+  ouvrirModal('modal-depl');
+  setTimeout(()=>document.getElementById('depl-nom').focus(),300);
+}
+
+function sauvegarderDeplacement(){
+  const nom=v('depl-nom').trim();
+  if(!nom){ toast('⚠ Entrez une zone/nom'); return; }
+  const id=v('edit-depl-id');
+  const obj={id:id||String(++did),nom,montant:parseFloat(v('depl-montant'))||0,type:v('depl-type'),notes:v('depl-notes')};
+  if(id){ const i=db.deplacements.findIndex(x=>x.id===id); if(i>=0) db.deplacements[i]=obj; }
+  else db.deplacements.push(obj);
+  sauverDB(); fermerModal('modal-depl'); renderDeplacements();
+  toast('Tarif sauvegardé ✓');
+}
+
+function supprimerDeplacement(id){
+  if(!confirm('Supprimer ce tarif ?')) return;
+  db.deplacements=db.deplacements.filter(x=>x.id!==id);
+  sauverDB(); renderDeplacements();
+}
+
+function renderDeplacements(){
+  const el=document.getElementById('liste-depl');
+  if(!db.deplacements.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">🚗</div><div class="empty-title">Aucun tarif</div><div class="empty-sub">Créez vos tarifs de déplacement</div></div>`;
+    return;
+  }
+  el.innerHTML=db.deplacements.map(d=>`
+    <div class="dep-card">
+      <div class="dep-icon">🚗</div>
+      <div class="dep-body"><div class="dep-name">${esc(d.nom)}</div><div class="dep-sub">${d.type}${d.notes?' · '+esc(d.notes):''}</div></div>
+      <span class="dep-price">${fmt(d.montant)} $</span>
+      <div style="display:flex;gap:.4rem;margin-left:.5rem">
+        <button class="btn-li-edit" onclick="ouvrirModalDeplacement('${d.id}')">✏️</button>
+        <button class="btn-li-del" onclick="supprimerDeplacement('${d.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//   PICKERS (sur facture)
+// ══════════════════════════════════════════
+function ouvrirPickerClient(){
+  sv('pick-cli-search',''); renderPickerClients(''); ouvrirModal('modal-pick-client');
+  setTimeout(()=>document.getElementById('pick-cli-search').focus(),300);
+}
+function filtrerPickerClients(val){ renderPickerClients(val); }
+function renderPickerClients(filtre){
+  const el=document.getElementById('pick-cli-list');
+  const list=db.clients.filter(c=>!filtre||(c.nom+c.adresse+c.tel+c.email).toLowerCase().includes(filtre.toLowerCase()));
+  if(!list.length){ el.innerHTML=`<div class="empty" style="padding:1.2rem"><div class="empty-title">${filtre?'Aucun résultat':'Aucun client enregistré'}</div></div>`; return; }
+  el.innerHTML=list.map(c=>`
+    <div class="list-item" onclick="selectionnerClient('${c.id}')">
+      <div class="li-avatar" style="background:var(--blue-lt);color:var(--blue)">${initials(c.nom)}</div>
+      <div class="li-body"><div class="li-name">${esc(c.nom)}</div><div class="li-sub">${esc(c.tel||c.email||c.adresse||'—')}</div></div>
+      <span style="font-size:1.2rem;color:var(--blue)">›</span>
+    </div>`).join('');
+}
+function selectionnerClient(id){
+  facClient=db.clients.find(x=>x.id===id);
+  fermerModal('modal-pick-client'); afficherClientFacture(); toast('Client sélectionné ✓');
+}
+function afficherClientFacture(){
+  const el=document.getElementById('fac-client-zone');
+  if(!facClient){
+    el.innerHTML=`<div class="empty" style="padding:1.5rem"><div class="empty-icon">👤</div><div class="empty-title">Aucun client sélectionné</div><button class="btn btn-blue" style="margin-top:.75rem" onclick="ouvrirPickerClient()">🔍 Choisir un client</button></div>`;
+    return;
+  }
+  const c=facClient;
+  el.innerHTML=`<div class="sel-client-chip">
+    <div class="sel-client-avatar">${initials(c.nom)}</div>
+    <div class="sel-client-info">
+      <div class="sel-client-name">${esc(c.nom)}</div>
+      <div class="sel-client-sub">${esc([c.tel,c.email,c.adresse].filter(Boolean).join(' · '))}</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="padding:.3rem .7rem;min-height:unset;font-size:.72rem;border-radius:20px" onclick="ouvrirPickerClient()">Changer</button>
+  </div>`;
+}
+
+function ouvrirCataloguePicker(){
+  sv('pick-art-search',''); renderPickerArticles(''); ouvrirModal('modal-pick-art');
+  setTimeout(()=>document.getElementById('pick-art-search').focus(),300);
+}
+function filtrerPickerArticles(val){ renderPickerArticles(val); }
+function renderPickerArticles(filtre){
+  const el=document.getElementById('pick-art-list');
+  const list=db.articles.filter(a=>!filtre||a.nom.toLowerCase().includes(filtre.toLowerCase()));
+  if(!list.length){ el.innerHTML=`<div class="empty" style="padding:1.2rem"><div class="empty-title">${filtre?'Aucun résultat':'Catalogue vide'}</div></div>`; return; }
+  const pv=a=>a.achat*(1+a.marge/100);
+  el.innerHTML=list.map(a=>`
+    <div class="list-item" onclick="ajouterDepuisCatalogue('${a.id}')">
+      <div class="li-avatar" style="background:var(--blue-lt)">${catEmoji(a.cat)}</div>
+      <div class="li-body"><div class="li-name">${esc(a.nom)}</div><div class="li-sub"><span class="cat-tag ${catClass(a.cat)}">${a.cat}</span> · ${fmt(pv(a))}$ / ${a.unite}</div></div>
+      <button class="add-btn-art">+ Ajouter</button>
+    </div>`).join('');
+}
+function ajouterDepuisCatalogue(artId){
+  const a=db.articles.find(x=>x.id===artId); if(!a) return;
+  const id=++facLigneCpt;
+  facLignes.push({id,desc:a.nom,qty:1,achat:a.achat,pct:a.marge,unite:a.unite,type:'article'});
+  renderFacLignes(); calcTotaux(); toast(`"${a.nom}" ajouté ✓`);
+  fermerModal('modal-pick-art');
+}
+
+function ouvrirDeplPicker(){ renderPickerDepl(); ouvrirModal('modal-pick-depl'); }
+function renderPickerDepl(){
+  const el=document.getElementById('pick-depl-list');
+  if(!db.deplacements.length){ el.innerHTML=`<div class="empty" style="padding:1.2rem"><div class="empty-title">Aucun tarif enregistré</div></div>`; return; }
+  el.innerHTML=db.deplacements.map(d=>`
+    <div class="list-item" onclick="ajouterDeplacement('${d.id}')">
+      <div class="li-avatar" style="background:var(--red-lt)">🚗</div>
+      <div class="li-body"><div class="li-name">${esc(d.nom)}</div><div class="li-sub">${d.type}${d.notes?' · '+esc(d.notes):''}</div></div>
+      <span style="font-size:.95rem;font-weight:800;color:var(--red)">${fmt(d.montant)} $</span>
+    </div>`).join('');
+}
+function ajouterDeplacement(deplId){
+  const d=db.deplacements.find(x=>x.id===deplId); if(!d) return;
+  const id=++facLigneCpt;
+  facLignes.push({id,desc:'Frais de déplacement — '+d.nom,qty:1,achat:d.montant,pct:0,unite:'forfait',type:'deplacement'});
+  renderFacLignes(); calcTotaux(); toast('Déplacement ajouté ✓');
+  fermerModal('modal-pick-depl');
+}
+
+// ══════════════════════════════════════════
+//   LIGNES FACTURE
+// ══════════════════════════════════════════
+function ajouterLigneVide(){
+  const id=++facLigneCpt, taux=parseFloat(v('taux-global'))||40;
+  facLignes.push({id,desc:'',qty:1,achat:0,pct:taux,unite:'unité',type:'article'});
+  renderFacLignes(); calcTotaux();
+}
+function supprimerFacLigne(id){ facLignes=facLignes.filter(l=>l.id!==id); renderFacLignes(); calcTotaux(); }
+
+function majFacLigne(id,champ,val){
+  const l=facLignes.find(l=>l.id===id); if(!l) return;
+  if(champ==='prixVente'){
+    const pv=parseFloat(val)||0; l.prixVenteManuel=pv;
+    if(l.achat>0) l.pct=Math.round((pv-l.achat)/l.achat*100);
+    const mf=document.getElementById(`fpct-${id}`); if(mf) mf.value=l.pct;
+  } else {
+    l[champ]=['qty','achat','pct'].includes(champ)?(parseFloat(val)||0):val;
+    if(champ==='achat'||champ==='pct'){
+      delete l.prixVenteManuel;
+      const pvf=document.getElementById(`fpv-${id}`); if(pvf) pvf.value=facPV(l).toFixed(2);
+    }
+  }
+  const te=document.getElementById(`ftot-${id}`); if(te) te.textContent=fmt(l.qty*facPV(l))+' $';
+  calcTotaux();
+}
+function facPV(l){ return l.prixVenteManuel!==undefined?l.prixVenteManuel:l.achat*(1+l.pct/100); }
+
+function appliquerTaux(){
+  const t=parseFloat(v('taux-global'))||0;
+  facLignes.forEach(l=>{ l.pct=t; delete l.prixVenteManuel; });
+  renderFacLignes(); calcTotaux(); toast('Marge appliquée ✓');
+}
+
+function renderFacLignes(){
+  const el=document.getElementById('fac-lignes');
+  if(!facLignes.length){
+    el.innerHTML=`<div class="empty" style="padding:1.5rem"><div class="empty-icon">📦</div><div class="empty-title">Aucun article</div><div class="empty-sub">Ajoutez depuis le catalogue</div></div>`;
+    return;
+  }
+  el.innerHTML=facLignes.map((l,i)=>{
+    const pv=facPV(l), tot=l.qty*pv;
+    return `<div class="fac-art-card">
+      <div class="fac-art-top">
+        <div class="fac-art-num">${i+1}</div>
+        ${l.type==='deplacement'?'<span style="font-size:.9rem;flex-shrink:0">🚗</span>':''}
+        <input class="fac-art-desc" value="${esc(l.desc)}" placeholder="Description…" oninput="majFacLigne(${l.id},'desc',this.value)">
+        <button class="btn-del-art" onclick="supprimerFacLigne(${l.id})">✕</button>
+      </div>
+      <div class="fac-art-grid">
+        <div class="fac-art-cell"><label>Quantité</label><input type="number" value="${l.qty}" min="0" step="0.5" inputmode="decimal" oninput="majFacLigne(${l.id},'qty',this.value)"></div>
+        <div class="fac-art-cell"><label>Prix achat ($) 🔒</label><input id="fact-a-${l.id}" type="number" value="${l.achat.toFixed(2)}" min="0" step="0.01" inputmode="decimal" oninput="majFacLigne(${l.id},'achat',this.value)"></div>
+        <div class="fac-art-cell"><label>Marge (%) 🔒</label><input id="fpct-${l.id}" type="number" value="${l.pct}" min="0" step="1" inputmode="numeric" oninput="majFacLigne(${l.id},'pct',this.value)"></div>
+        <div class="fac-art-cell"><label>Prix vente ($)</label><input id="fpv-${l.id}" type="number" value="${pv.toFixed(2)}" min="0" step="0.01" inputmode="decimal" oninput="majFacLigne(${l.id},'prixVente',this.value)"></div>
+      </div>
+      <div class="fac-art-total"><span class="fac-art-total-lbl">Total ligne</span><span class="fac-art-total-val" id="ftot-${l.id}">${fmt(tot)} $</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ══ TOTAUX ══
+function calcTotaux(){
+  const ht=facLignes.reduce((s,l)=>s+l.qty*facPV(l),0);
+  const tps=ht*.05,tvq=ht*.09975,ttc=ht+tps+tvq;
+  const sv2=(id,t)=>{ const e=document.getElementById(id); if(e) e.textContent=t; };
+  sv2('t-ht',fmt(ht)+' $'); sv2('t-tps',fmt(tps)+' $'); sv2('t-tvq',fmt(tvq)+' $'); sv2('t-ttc',fmt(ttc)+' $');
+}
+
+// ══════════════════════════════════════════
+//   APERÇU & IMPRESSION (sans achat/marge)
+// ══════════════════════════════════════════
+function toggleApercu(){
+  const el=document.getElementById('apercu');
+  if(el.classList.contains('visible')){ el.classList.remove('visible'); return; }
+  el.innerHTML=genHTML(); el.classList.add('visible');
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function genHTML(){
+  const ht=facLignes.reduce((s,l)=>s+l.qty*facPV(l),0);
+  const tps=ht*.05,tvq=ht*.09975,ttc=ht+tps+tvq;
+  // Aperçu CLIENT : seulement Description, Qté, Prix unitaire, Total
+  const rows=facLignes.map(l=>{
+    const pv=facPV(l),tot=l.qty*pv;
+    return `<tr>
+      <td>${l.desc||'—'}</td>
+      <td style="text-align:center">${l.qty}${l.unite&&l.unite!=='unité'?' '+l.unite:''}</td>
+      <td style="text-align:right">${fmt(pv)} $</td>
+      <td style="text-align:right;font-weight:700">${fmt(tot)} $</td>
+    </tr>`;
+  }).join('');
+  const e=db.entreprise||{};
+  const cli=facClient;
+  return `<h2>🔑 FACTURE</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.1rem">
+    <div><div class="ap-label">Votre entreprise</div>
+    <div class="ap-val"><strong>${esc(e.nom||v('ent-nom')||'Votre entreprise')}</strong><br>${esc(e.adresse||v('ent-adresse'))}<br>${esc((e.tel||v('ent-tel')))} — ${esc(e.email||v('ent-email'))}<br><small style="color:#94A3B8">${esc(e.tps||v('ent-tps'))} ${esc(e.tvq||v('ent-tvq'))}</small></div></div>
+    <div><div class="ap-label">Facturé à</div>
+    <div class="ap-val">${cli?`<strong>${esc(cli.nom)}</strong><br>${esc(cli.adresse||'')}${cli.tel?'<br>'+esc(cli.tel):''}${cli.email?'<br>'+esc(cli.email):''}`:''}</div>
+    <div class="ap-label">Facture</div>
+    <div class="ap-val"><strong>${v('fac-no')}</strong> — ${v('fac-date')}<br>Éch. ${v('fac-ech')} · ${v('fac-cond')}</div></div>
+  </div>
+  ${v('fac-desc')?`<div class="ap-label">Travaux effectués</div><div class="ap-val">${esc(v('fac-desc'))}</div>`:''}
+  <table>
+    <thead><tr><th>Description</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div style="margin-top:.75rem;display:flex;flex-direction:column;align-items:flex-end;gap:.2rem">
+    <div class="tl"><span>Sous-total :</span><span>${fmt(ht)} $</span></div>
+    <div class="tl"><span>TPS (5%) :</span><span>${fmt(tps)} $</span></div>
+    <div class="tl"><span>TVQ (9,975%) :</span><span>${fmt(tvq)} $</span></div>
+    <div class="tl tg"><span>TOTAL TTC :</span><span>${fmt(ttc)} $</span></div>
+  </div>
+  ${v('fac-notes')?`<div style="margin-top:1rem;padding:.75rem;background:var(--bg);border-radius:8px;font-size:.8rem"><strong>Notes :</strong> ${esc(v('fac-notes'))}</div>`:''}`;
+}
+
+function imprimerFacture(){
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Facture ${v('fac-no')}</title>
+  <style>body{font-family:Arial,sans-serif;max-width:780px;margin:2rem auto;font-size:12px;color:#0F172A}h2{color:#2563EB;margin-bottom:1rem}table{width:100%;border-collapse:collapse;margin-top:.8rem}th{background:#2563EB;color:#fff;padding:6px 10px;font-size:10px;text-align:left}td{padding:5px 10px;border-bottom:1px solid #E2E8F0;font-size:11px}.ap-label{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:2px}.tl{display:flex;justify-content:space-between;font-size:11px;margin-top:3px;color:#475569}.tg{font-size:14px;font-weight:800;color:#2563EB;border-top:2px solid #2563EB;padding-top:5px;margin-top:5px}@media print{body{margin:.5cm}}</style>
+  </head><body>${genHTML()}</body></html>`);
+  win.document.close(); setTimeout(()=>win.print(),400);
+}
+
+// ══ EMAIL ══
+function ouvrirEmail(){
+  const pdfBox=document.getElementById('email-pdf-box');
+  if(pdfBox) pdfBox.style.display='none';
+  const cli=facClient, e=db.entreprise||{};
+  sv('email-dest',cli?cli.email:'');
+  const noFac=v('fac-no')||'Facture', nomEnt=e.nom||v('ent-nom')||'Votre serrurier';
+  sv('email-cc',e.email||v('ent-email'));
+  sv('email-objet',`Facture ${noFac} — ${nomEnt}`);
+  const ttc=document.getElementById('t-ttc');
+  sv('email-msg',`Bonjour ${cli?cli.nom:''},\n\nVeuillez trouver ci-joint votre facture N° ${noFac} pour un montant total de ${ttc?ttc.textContent:''}.\n\nConditions : ${v('fac-cond')}.\n\n${v('fac-notes')?v('fac-notes')+'\n\n':''}N'hésitez pas à nous contacter pour toute question.\n\nCordialement,\n${nomEnt}\n${e.tel||v('ent-tel')}\n${e.email||v('ent-email')}`);
+  ouvrirModal('modal-email');
+}
+function envoyerEmail(){
+  const dest=encodeURIComponent(v('email-dest'));
+  const cc=encodeURIComponent(v('email-cc'));
+  const obj=encodeURIComponent(v('email-objet'));
+  const msg=encodeURIComponent(v('email-msg'));
+  window.location.href=`mailto:${dest}?cc=${cc}&subject=${obj}&body=${msg}`;
+  fermerModal('modal-email'); toast('Application de messagerie ouverte ✓');
+}
+
+// ══ PARTAGER ══
+async function partager(){
+  if(navigator.share){
+    try{ await navigator.share({title:`Facture ${v('fac-no')}`,text:`Total : ${document.getElementById('t-ttc').textContent}`}); }
+    catch(e){}
+  } else toast('Utilisez "Envoyer courriel" ou "Imprimer/PDF"');
+}
+
+// ══ CSV UTILS ══
+function telechargerCSV(contenu, nom){
+  const bom='\uFEFF'; // BOM pour Excel français
+  const blob=new Blob([bom+contenu],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=nom; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+// ══ TOAST ══
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ══════════════════════════════════════════
+//   RAPPORTS
+// ══════════════════════════════════════════
+function initRapports(){
+  // Remplir les années disponibles
+  const annees=new Set();
+  const now=new Date();
+  annees.add(now.getFullYear());
+  db.factures.forEach(f=>{ if(f.date) annees.add(new Date(f.date).getFullYear()); });
+  const sel=document.getElementById('rpt-annee');
+  const sortedAnnees=[...annees].sort((a,b)=>b-a);
+  sel.innerHTML=sortedAnnees.map(a=>`<option value="${a}">${a}</option>`).join('');
+  // Mois courant
+  document.getElementById('rpt-mois').value=now.getMonth();
+  // Dates custom par défaut = année courante
+  const debutAnnee=`${now.getFullYear()}-01-01`;
+  const finAnnee=`${now.getFullYear()}-12-31`;
+  document.getElementById('rpt-debut').value=debutAnnee;
+  document.getElementById('rpt-fin').value=finAnnee;
+  genererRapport();
+}
+
+function changerTypePeriode(){
+  const type=v('rpt-type');
+  document.getElementById('rpt-mois-wrap').style.display=type==='mensuel'?'':'none';
+  document.getElementById('rpt-annee-wrap').style.display=type==='custom'?'none':'';
+  document.getElementById('rpt-custom-wrap').style.display=type==='custom'?'':'none';
+  genererRapport();
+}
+
+function genererRapport(){
+  const type=v('rpt-type');
+  let debut,fin,titre;
+  const annee=parseInt(v('rpt-annee'))||new Date().getFullYear();
+  const mois=parseInt(v('rpt-mois')||'0');
+  const MOIS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+  if(type==='mensuel'){
+    debut=new Date(annee,mois,1);
+    fin=new Date(annee,mois+1,0); // dernier jour du mois
+    titre=`${MOIS[mois]} ${annee}`;
+  } else if(type==='annuel'){
+    debut=new Date(annee,0,1);
+    fin=new Date(annee,11,31);
+    titre=`Année ${annee} (1er jan → 31 déc)`;
+  } else {
+    const d=v('rpt-debut'), f=v('rpt-fin');
+    if(!d||!f){ return; }
+    debut=new Date(d); fin=new Date(f);
+    titre=`${d} → ${f}`;
+  }
+
+  // Filtrer les factures dans la période
+  const factures=db.factures.filter(f=>{
+    if(!f.date) return false;
+    const d=new Date(f.date);
+    return d>=debut && d<=fin;
+  });
+
+  // Calculs
+  let totalHT=0, totalTPS=0, totalTVQ=0, totalTTC=0, nbPayees=0, nbEnvoyees=0, nbOuvertes=0;
+  factures.forEach(f=>{
+    const ht=f.total||0;
+    totalHT+=ht; totalTPS+=ht*.05; totalTVQ+=ht*.09975; totalTTC+=ht+ht*.05+ht*.09975;
+    if(f.statut==='paye') nbPayees++;
+    else if(f.statut==='envoye') nbEnvoyees++;
+    else nbOuvertes++;
+  });
+
+  // Stats cards
+  const statsEl=document.getElementById('rpt-stats');
+  statsEl.innerHTML=`
+    <div class="card" style="margin:0;padding:1rem;background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff">
+      <div style="font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93C5FD;margin-bottom:.4rem">Factures</div>
+      <div style="font-size:1.8rem;font-weight:800">${factures.length}</div>
+      <div style="font-size:.75rem;color:#BFDBFE;margin-top:.3rem">✅ ${nbPayees} payées · 📤 ${nbEnvoyees} envoyées · 📂 ${nbOuvertes} ouvertes</div>
+    </div>
+    <div class="card" style="margin:0;padding:1rem;background:linear-gradient(135deg,#065F46,#059669);color:#fff">
+      <div style="font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6EE7B7;margin-bottom:.4rem">Total TTC</div>
+      <div style="font-size:1.5rem;font-weight:800">${fmt(totalTTC)} $</div>
+      <div style="font-size:.75rem;color:#A7F3D0;margin-top:.3rem">HT: ${fmt(totalHT)} $</div>
+    </div>
+    <div class="card" style="margin:0;padding:1rem">
+      <div style="font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:.4rem">TPS à remettre</div>
+      <div style="font-size:1.4rem;font-weight:800;color:var(--blue)">${fmt(totalTPS)} $</div>
+    </div>
+    <div class="card" style="margin:0;padding:1rem">
+      <div style="font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin-bottom:.4rem">TVQ à remettre</div>
+      <div style="font-size:1.4rem;font-weight:800;color:var(--indigo)">${fmt(totalTVQ)} $</div>
+    </div>`;
+
+  // Liste factures
+  const cardEl=document.getElementById('rpt-card');
+  const listeEl=document.getElementById('rpt-liste');
+  document.getElementById('rpt-titre').textContent=`${titre} — ${factures.length} facture(s)`;
+
+  if(!factures.length){
+    cardEl.style.display='block';
+    listeEl.innerHTML=`<div class="empty" style="padding:1.5rem"><div class="empty-icon">📄</div><div class="empty-title">Aucune facture sur cette période</div></div>`;
+    return;
+  }
+  cardEl.style.display='block';
+  const statusLabel={ouvert:'📂',envoye:'📤',paye:'✅'};
+  const sorted=[...factures].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  listeEl.innerHTML=sorted.map(f=>{
+    const ht=f.total||0, ttc=ht+ht*.05+ht*.09975;
+    return `<div class="fac-item" onclick="ouvrirFacture('${f.id}')">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.2rem">
+          <span class="fac-num-badge">${esc(f.no)}</span>
+          <span style="font-size:.8rem">${statusLabel[f.statut]||'📂'}</span>
+        </div>
+        <div style="font-size:.85rem;font-weight:700">${f.client?esc(f.client.nom):'Sans client'}</div>
+        <div style="font-size:.72rem;color:var(--text3)">${f.date}</div>
+      </div>
+      <div style="text-align:right;font-size:.95rem;font-weight:800;color:var(--blue);flex-shrink:0">${fmt(ttc)} $</div>
+    </div>`;
+  }).join('');
+
+  // Stocker pour export CSV
+  window._rptData={ factures:sorted, titre, totalHT, totalTPS, totalTVQ, totalTTC };
+}
+
+function exporterRapportCSV(){
+  const d=window._rptData;
+  if(!d||!d.factures.length){ toast('Aucune donnée à exporter'); return; }
+  const head='N° Facture;Date;Client;Statut;Sous-total HT ($);TPS ($);TVQ ($);Total TTC ($)';
+  const rows=d.factures.map(f=>{
+    const ht=f.total||0,tps=ht*.05,tvq=ht*.09975,ttc=ht+tps+tvq;
+    const statut={ouvert:'Ouverte',envoye:'Envoyée',paye:'Payée'}[f.statut]||'Ouverte';
+    return [f.no,f.date,f.client?f.client.nom:'',statut,ht.toFixed(2),tps.toFixed(2),tvq.toFixed(2),ttc.toFixed(2)]
+      .map(x=>`"${(String(x||'')).replace(/"/g,'""')}"`).join(';');
+  });
+  // Ligne totaux
+  const tot=`"TOTAL";"";"";"";` +
+    `"${d.totalHT.toFixed(2)}";"${d.totalTPS.toFixed(2)}";"${d.totalTVQ.toFixed(2)}";"${d.totalTTC.toFixed(2)}"`;
+  const nom=`rapport-${d.titre.replace(/[^a-zA-Z0-9]/g,'-')}.csv`;
+  telechargerCSV([head,...rows,'',tot].join('\n'), nom);
+  toast('Rapport CSV exporté ✓');
+}
+
+// ══════════════════════════════════════════
+//   BACKUP COMPLET
+// ══════════════════════════════════════════
+function exporterBackup(){
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const payload={ version:2, exportDate:now.toISOString(), ...db };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`facturecle-backup-${dateStr}.json`; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('Backup exporté ✓');
+}
+
+function importerBackup(input){
+  const file=input.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.clients||!data.articles){
+        toast('⚠ Fichier backup invalide'); return;
+      }
+      if(!confirm(`Restaurer le backup du ${data.exportDate?new Date(data.exportDate).toLocaleDateString('fr-CA'):''} ?\n\nCela remplacera toutes vos données actuelles.`)){
+        input.value=''; return;
+      }
+      db.clients=data.clients||[];
+      db.articles=data.articles||[];
+      db.deplacements=data.deplacements||[];
+      db.factures=data.factures||[];
+      db.entreprise=data.entreprise||{};
+      sauverDB();
+      // Recharger les compteurs
+      cid=Math.max(10,...db.clients.map(x=>parseInt(x.id)||0));
+      aid=Math.max(10,...db.articles.map(x=>parseInt(x.id)||0));
+      did=Math.max(10,...db.deplacements.map(x=>parseInt(x.id)||0));
+      fid=Math.max(10,...db.factures.map(x=>parseInt(x.id)||0));
+      renderFactures(); renderCatFiltres(); afficherPreviewEntreprise();
+      toast(`✓ Backup restauré — ${db.factures.length} factures, ${db.clients.length} clients`);
+    } catch(err){
+      toast('⚠ Erreur de lecture du fichier');
+    }
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════
+//   PDF — FACTURE (jsPDF)
+// ══════════════════════════════════════════
+function genererPDFFacture(pourEmail=false){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'letter' });
+  const e = db.entreprise||{};
+  const cli = facClient;
+  const nomFac = v('fac-no') || 'Facture';
+
+  // Couleurs
+  const BLUE=[37,99,235], GREY=[71,85,105], LIGHT=[241,245,255], BLACK=[15,23,42];
+
+  // ── En-tête entreprise avec logo
+  doc.setFillColor(...BLUE);
+  doc.rect(0,0,216,28,'F');
+
+  // Logo (si disponible)
+  let textStartX=14;
+  if(e.logo){
+    try{
+      doc.addImage(e.logo,'PNG',12,4,20,20);
+      textStartX=36;
+    } catch(err){}
+  }
+
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold'); doc.setFontSize(15);
+  doc.text(e.nom||'Votre entreprise', textStartX, 12);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+  doc.text([e.adresse||'',[e.tel,e.email].filter(Boolean).join('  |  ')].filter(Boolean), textStartX, 19);
+  doc.setFont('helvetica','italic'); doc.setFontSize(7.5);
+  const tpsStr=[e.tps&&'TPS: '+e.tps, e.tvq&&'TVQ: '+e.tvq].filter(Boolean).join('   ');
+  if(tpsStr) doc.text(tpsStr, textStartX, 25);
+
+  // FACTURE titre (droite)
+  doc.setFont('helvetica','bold'); doc.setFontSize(22);
+  doc.setTextColor(255,255,255);
+  doc.text('FACTURE', 202, 14, {align:'right'});
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text(nomFac, 202, 21, {align:'right'});
+
+  // ── Bloc client + infos facture
+  let y=36;
+  doc.setTextColor(...BLACK);
+  doc.setFillColor(...LIGHT); doc.roundedRect(10,y,90,38,2,2,'F');
+  doc.setFillColor(...LIGHT); doc.roundedRect(116,y,90,38,2,2,'F');
+
+  // Client
+  doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...GREY);
+  doc.text('FACTURÉ À', 15, y+7);
+  doc.setFont('helvetica','bold'); doc.setFontSize(9.5); doc.setTextColor(...BLACK);
+  doc.text(cli?cli.nom:'—', 15, y+14);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...GREY);
+  const cliLines=[cli?.adresse,cli?.tel,cli?.email].filter(Boolean);
+  cliLines.forEach((l,i)=>doc.text(l, 15, y+20+i*5));
+
+  // Infos facture
+  doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor(...GREY);
+  doc.text('DÉTAILS FACTURE', 121, y+7);
+  const pairs=[
+    ['N° Facture', nomFac],
+    ['Date', v('fac-date')],
+    ['Échéance', v('fac-ech')],
+    ['Conditions', v('fac-cond')],
+    ['Statut', {ouvert:'Ouverte',envoye:'Envoyée',paye:'Payée'}[v('fac-statut')]||'Ouverte'],
+  ];
+  pairs.forEach(([k,val],i)=>{
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...GREY);
+    doc.text(k+':', 121, y+14+i*5);
+    doc.setFont('helvetica','normal'); doc.setTextColor(...BLACK);
+    doc.text(String(val||''), 155, y+14+i*5);
+  });
+
+  y+=46;
+
+  // Description travaux
+  if(v('fac-desc')){
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...GREY);
+    doc.text('TRAVAUX EFFECTUÉS', 14, y);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(...BLACK);
+    const descLines=doc.splitTextToSize(v('fac-desc'), 188);
+    doc.text(descLines, 14, y+5);
+    y+=5+descLines.length*4.5+4;
+  }
+
+  // ── Tableau articles (sans achat/marge)
+  const rows=facLignes.map(l=>{
+    const pv=facPV(l), tot=l.qty*pv;
+    return [
+      l.desc||'—',
+      String(l.qty)+(l.unite&&l.unite!=='unité'?' '+l.unite:''),
+      fmt(pv)+' $',
+      fmt(tot)+' $'
+    ];
+  });
+
+  doc.autoTable({
+    startY: y,
+    head:[['Description','Quantité','Prix unitaire','Total']],
+    body: rows,
+    styles:{ fontSize:9, cellPadding:3, textColor:BLACK },
+    headStyles:{ fillColor:BLUE, textColor:[255,255,255], fontStyle:'bold', fontSize:8 },
+    alternateRowStyles:{ fillColor:[247,249,255] },
+    columnStyles:{
+      0:{cellWidth:90},
+      1:{cellWidth:30,halign:'center'},
+      2:{cellWidth:38,halign:'right'},
+      3:{cellWidth:38,halign:'right',fontStyle:'bold'}
+    },
+    margin:{left:14,right:14},
+    theme:'grid',
+  });
+
+  y=doc.lastAutoTable.finalY+8;
+
+  // ── Totaux (alignés à droite)
+  const ht=facLignes.reduce((s,l)=>s+l.qty*facPV(l),0);
+  const tps=ht*.05,tvq=ht*.09975,ttc=ht+tps+tvq;
+  const totaux=[
+    ['Sous-total (HT)', fmt(ht)+' $'],
+    ['TPS (5%)',        fmt(tps)+' $'],
+    ['TVQ (9,975%)',   fmt(tvq)+' $'],
+  ];
+  const xLabel=158, xVal=202;  // xLabel = bord droit des libellés
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...GREY);
+  totaux.forEach(([k,val])=>{
+    doc.text(k,   xLabel, y, {align:'right'});
+    doc.text(val, xVal,   y, {align:'right'});
+    y+=6;
+  });
+  // Ligne TOTAL TTC
+  doc.setFillColor(...BLUE);
+  doc.roundedRect(128, y, 76, 10, 2, 2, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(255,255,255);
+  doc.text('TOTAL TTC',   xLabel, y+6.5, {align:'right'});
+  doc.text(fmt(ttc)+' $', xVal-2, y+6.5, {align:'right'});
+  y+=18;
+
+  // Notes
+  if(v('fac-notes')){
+    doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...GREY);
+    doc.text('NOTES', 14, y); y+=5;
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...BLACK);
+    const noteLines=doc.splitTextToSize(v('fac-notes'),188);
+    doc.text(noteLines,14,y);
+  }
+
+  // Pied de page avec site web et contacts
+  doc.setDrawColor(...BLUE);
+  doc.setLineWidth(0.6);
+  doc.line(14, 267, 202, 267);
+  doc.setFont('helvetica','italic'); doc.setFontSize(7.5); doc.setTextColor(...GREY);
+  const footerParts=['Merci de votre confiance !'];
+  if(e.web) footerParts.push('🌐 '+e.web);
+  if(e.whatsapp) footerParts.push('WhatsApp: +'+e.whatsapp);
+  if(e.messenger) footerParts.push('Messenger: m.me/'+e.messenger);
+  doc.text(footerParts.join('   ·   '), 108, 272, {align:'center'});
+
+  const nomFichier = `${nomFac}-${(cli?.nom||'client').replace(/\s+/g,'-')}.pdf`;
+
+  if(pourEmail){
+    // Télécharger + préparer email
+    doc.save(nomFichier);
+    document.getElementById('email-pdf-nom').textContent=nomFichier;
+    document.getElementById('email-pdf-box').style.display='block';
+    toast('PDF téléchargé — attachez-le à votre courriel ✓');
+  } else {
+    doc.save(nomFichier);
+    toast(`PDF généré : ${nomFichier} ✓`);
+  }
+  return nomFichier;
+}
+
+function ouvrirEmailAvecPDF(){
+  // Préparer l'email d'abord
+  ouvrirEmail();
+  // Informer l'utilisateur
+  document.getElementById('email-pdf-box').style.display='none';
+}
+
+// ── PDF CLIENTS
+function exporterPDFClients(){
+  if(!db.clients.length){ toast('Aucun client à exporter'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'letter'});
+  const BLUE=[37,99,235];
+  doc.setFillColor(...BLUE); doc.rect(0,0,216,20,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(255,255,255);
+  doc.text('Liste des clients', 14, 13);
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text(new Date().toLocaleDateString('fr-CA'), 202, 13,{align:'right'});
+  doc.autoTable({
+    startY:26,
+    head:[['Nom / Entreprise','Adresse','Téléphone','Courriel','Notes']],
+    body:db.clients.map(c=>[c.nom,c.adresse||'',c.tel||'',c.email||'',c.notes||'']),
+    styles:{fontSize:8,cellPadding:2.5,textColor:[15,23,42]},
+    headStyles:{fillColor:BLUE,textColor:[255,255,255],fontStyle:'bold',fontSize:7.5},
+    alternateRowStyles:{fillColor:[247,249,255]},
+    columnStyles:{0:{cellWidth:40},1:{cellWidth:50},2:{cellWidth:30},3:{cellWidth:45},4:{cellWidth:33}},
+    margin:{left:14,right:14},theme:'grid',
+  });
+  doc.save(`clients-${new Date().toISOString().slice(0,10)}.pdf`);
+  toast('PDF clients exporté ✓');
+}
+
+// ── PDF CATALOGUE
+function exporterPDFCatalogue(){
+  if(!db.articles.length){ toast('Aucun article à exporter'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'letter'});
+  const BLUE=[37,99,235];
+  doc.setFillColor(...BLUE); doc.rect(0,0,216,20,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(255,255,255);
+  doc.text('Catalogue des articles', 14, 13);
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text(new Date().toLocaleDateString('fr-CA'), 202, 13,{align:'right'});
+  const pv=a=>(a.achat*(1+a.marge/100));
+  doc.autoTable({
+    startY:26,
+    head:[['Description','Catégorie','P. Achat','Marge','P. Vente','Unité']],
+    body:db.articles.map(a=>[a.nom,a.cat,fmt(a.achat)+' $',a.marge+'%',fmt(pv(a))+' $',a.unite]),
+    styles:{fontSize:8.5,cellPadding:2.5,textColor:[15,23,42]},
+    headStyles:{fillColor:BLUE,textColor:[255,255,255],fontStyle:'bold',fontSize:8},
+    alternateRowStyles:{fillColor:[247,249,255]},
+    columnStyles:{0:{cellWidth:60},2:{halign:'right'},3:{halign:'center'},4:{halign:'right',fontStyle:'bold'}},
+    margin:{left:14,right:14},theme:'grid',
+  });
+  doc.save(`catalogue-${new Date().toISOString().slice(0,10)}.pdf`);
+  toast('PDF catalogue exporté ✓');
+}
+
+// ══════════════════════════════════════════
+//   IMPORT CSV
+// ══════════════════════════════════════════
+let importCSVType='clients';
+let importCSVData=[];
+
+function ouvrirImportCSV(type){
+  importCSVType=type; importCSVData=[];
+  document.getElementById('csv-file-input').value='';
+  document.getElementById('csv-preview').style.display='none';
+  document.getElementById('import-csv-foot').style.display='none';
+  const formats={
+    clients:'Colonnes attendues (séparateur ; ou ,):<br><code>Nom;Adresse;Téléphone;Courriel;Notes</code>',
+    catalogue:'Colonnes attendues (séparateur ; ou ,):<br><code>Description;Catégorie;Prix achat;Marge%;Unité;Notes</code><br>Catégories : serrure, cylindre, verrou, cle, main, autre'
+  };
+  document.getElementById('import-csv-title').textContent=type==='clients'?'⬆ Importer clients CSV':'⬆ Importer catalogue CSV';
+  document.getElementById('import-csv-format').innerHTML='💡 '+formats[type];
+  ouvrirModal('modal-import-csv');
+}
+
+function lireCSV(input){
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const text=e.target.result;
+    const parsed=parseCSV(text);
+    if(!parsed.length){ toast('⚠ Fichier vide ou illisible'); return; }
+    importCSVData=parsed;
+    const prevInfo=document.getElementById('csv-preview-info');
+    const prevData=document.getElementById('csv-preview-data');
+    prevInfo.textContent=`✓ ${parsed.length} ligne(s) détectée(s)`;
+    // Afficher les 5 premières lignes
+    const apercu=parsed.slice(0,5).map(r=>r.join(' | ')).join('\n');
+    prevData.textContent=apercu+(parsed.length>5?`\n… +${parsed.length-5} autres`:'' );
+    document.getElementById('csv-preview').style.display='block';
+    document.getElementById('import-csv-foot').style.display='flex';
+    document.getElementById('btn-confirmer-import').textContent=`✅ Importer ${parsed.length} ${importCSVType==='clients'?'client(s)':'article(s)'}`;
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+function parseCSV(text){
+  const sep=text.includes(';')?';':',';
+  return text.trim().split('\n')
+    .map(l=>l.split(sep).map(c=>c.trim().replace(/^"|"$/g,'').replace(/""/g,'"')))
+    .filter((r,i)=>i>0&&r.some(c=>c)); // skip header + empty
+}
+
+function confirmerImportCSV(){
+  if(!importCSVData.length) return;
+  let nb=0;
+  if(importCSVType==='clients'){
+    importCSVData.forEach(r=>{
+      if(!r[0]) return;
+      db.clients.push({id:String(++cid),nom:r[0]||'',adresse:r[1]||'',tel:r[2]||'',email:r[3]||'',notes:r[4]||''});
+      nb++;
+    });
+    sauverDB(); fermerModal('modal-import-csv'); renderClients();
+  } else {
+    const CATS=['serrure','cylindre','verrou','cle','main','autre'];
+    importCSVData.forEach(r=>{
+      if(!r[0]) return;
+      const cat=CATS.includes((r[1]||'').toLowerCase())?(r[1]||'').toLowerCase():'autre';
+      db.articles.push({id:String(++aid),nom:r[0]||'',cat,achat:parseFloat(r[2])||0,marge:parseFloat(r[3])||0,unite:r[4]||'unité',notes:r[5]||''});
+      nb++;
+    });
+    sauverDB(); fermerModal('modal-import-csv'); renderCatalogue();
+  }
+  toast(`${nb} ${importCSVType==='clients'?'client(s)':'article(s)'} importé(s) ✓`);
+}
+
+// ══════════════════════════════════════════
+//   PERSISTANCE — window.storage (Artifact)
+//   + localStorage comme fallback
+// ══════════════════════════════════════════
+const STORAGE_KEY = 'facturecle_data';
+
+async function sauverDB(){
+  const payload = JSON.stringify(db);
+  // 1. Stockage Artifact (persistant entre sessions)
+  try {
+    if(window.storage){
+      await window.storage.set(STORAGE_KEY, payload);
+    }
+  } catch(e){}
+  // 2. localStorage comme filet de sécurité
+  try { localStorage.setItem(STORAGE_KEY, payload); } catch(e){}
+}
+
+async function chargerDB(){
+  // 1. Essayer window.storage en priorité
+  try {
+    if(window.storage){
+      const res = await window.storage.get(STORAGE_KEY);
+      if(res && res.value){
+        db = JSON.parse(res.value);
+        return true;
+      }
+    }
+  } catch(e){}
+  // 2. Fallback localStorage
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ db = JSON.parse(raw); return true; }
+  } catch(e){}
+  return false;
+}
+
+// ══ INIT ══
+async function init(){
+  // Afficher écran de chargement
+  document.body.innerHTML += `<div id="loading" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem">
+    <div style="width:48px;height:48px;background:linear-gradient(135deg,#2563EB,#4F46E5);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 4px 20px rgba(37,99,235,.3)">🔑</div>
+    <div style="font-size:1rem;font-weight:800;color:#2563EB">FactureClé Pro</div>
+    <div style="font-size:.82rem;color:#94A3B8">Chargement des données…</div>
+    <div style="width:40px;height:3px;background:#DBEAFE;border-radius:2px;overflow:hidden"><div style="height:100%;background:#2563EB;border-radius:2px;animation:ldbar 1.2s ease-in-out infinite"></div></div>
+    <style>@keyframes ldbar{0%{width:0%;margin-left:0}50%{width:70%;margin-left:15%}100%{width:0%;margin-left:100%}}</style>
+  </div>`;
+
+  const donneesExistantes = await chargerDB();
+
+  // Données démo seulement si vraiment rien n'existe
+  if(!donneesExistantes || !db.clients || !db.clients.length){
+    if(!db.clients || !db.clients.length){
+      db.clients=[
+        {id:'c1',nom:'Jean Tremblay',adresse:'456 av des Érables, Québec',tel:'418-555-1234',email:'jean.tremblay@exemple.ca',notes:'Client régulier'},
+        {id:'c2',nom:'Marie Gagnon',adresse:'789 boul Laurier, Lévis',tel:'418-555-5678',email:'mgagnon@courriel.ca',notes:''},
+        {id:'c3',nom:'Résidences du Parc (Syndicat)',adresse:'12 rue du Parc, Québec, QC',tel:'418-555-9012',email:'syndic@residencesduparc.ca',notes:'Contrat annuel'},
+      ];
+    }
+    if(!db.articles || !db.articles.length){
+      db.articles=[
+        {id:'a1',nom:'Cylindre Mul-T-Lock MT5+',cat:'cylindre',achat:45,marge:45,unite:'unité',notes:''},
+        {id:'a2',nom:'Serrure encastrée Schlage B60N',cat:'serrure',achat:68,marge:40,unite:'unité',notes:''},
+        {id:'a3',nom:'Verrou additionnel Yale',cat:'verrou',achat:22,marge:50,unite:'unité',notes:''},
+        {id:'a4',nom:'Copie de clé standard',cat:'cle',achat:3,marge:100,unite:'unité',notes:''},
+        {id:'a5',nom:"Main-d'œuvre installation serrure",cat:'main',achat:65,marge:0,unite:'heure',notes:''},
+        {id:'a6',nom:"Main-d'œuvre ouverture urgence",cat:'main',achat:95,marge:0,unite:'forfait',notes:'Tarif nuit +50%'},
+      ];
+    }
+    if(!db.deplacements || !db.deplacements.length){
+      db.deplacements=[
+        {id:'d1',nom:'Québec — centre-ville',montant:25,type:'Forfait fixe',notes:''},
+        {id:'d2',nom:'Banlieue proche (Lévis, Beauport…)',montant:35,type:'Forfait fixe',notes:''},
+        {id:'d3',nom:'Urgence nuit / fin de semaine',montant:60,type:'Forfait fixe',notes:'22h à 6h ou week-end'},
+        {id:'d4',nom:'Déplacement kilométrique',montant:0.55,type:'Par km',notes:'Min. 15 km'},
+      ];
+    }
+  }
+
+  if(!db.factures) db.factures=[];
+  if(!db.entreprise) db.entreprise={};
+
+  // Recalculer les compteurs max
+  cid = Math.max(10, ...((db.clients||[]).map(x=>parseInt(x.id)||0)));
+  aid = Math.max(10, ...((db.articles||[]).map(x=>parseInt(x.id)||0)));
+  did = Math.max(10, ...((db.deplacements||[]).map(x=>parseInt(x.id)||0)));
+  fid = Math.max(10, ...((db.factures||[]).map(x=>parseInt(x.id)||0)));
+
+  await sauverDB();
+
+  // Cacher l'écran de chargement
+  const loader = document.getElementById('loading');
+  if(loader) loader.remove();
+
+  renderFactures();
+  renderCatFiltres();
+  afficherPreviewEntreprise();
+  majBoutonsChatFab();
+}
+
+init();
+</script>
+</body>
+</html>
